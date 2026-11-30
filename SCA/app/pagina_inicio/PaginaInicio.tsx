@@ -164,10 +164,10 @@ export function PaginaInicio() {
   return (
     <main className={`flex flex-col min-h-screen ${fundo}`}>
 
-      {/* CABEÇALHO */}
+      
       <header className={`flex flex-wrap items-center justify-between gap-4 p-4 shadow-md ${temaEscuro ? "bg-slate-800" : "bg-white"}`}>
 
-        {/* LOGO */}
+        
         <div>
           <img
             className="rounded-full w-20 h-20 object-cover"
@@ -176,14 +176,14 @@ export function PaginaInicio() {
           />
         </div>
 
-        {/* NOME DA ESCOLA */}
+        
         <div className="flex-1 min-w-0">
           <h1 className="text-xl md:text-3xl font-extrabold">
             {t.escola}
           </h1>
         </div>
 
-        {/* MENU E CONFIGURAÇÕES */}
+        
         <div className="flex flex-wrap items-center gap-4">
 
           <nav className="flex flex-wrap items-center gap-4 text-blue-500 font-medium">
@@ -219,7 +219,7 @@ export function PaginaInicio() {
 
           </nav>
 
-          {/* SELETOR DE IDIOMA */}
+          
           <select
             value={idioma}
             onChange={(e) =>
@@ -232,7 +232,7 @@ export function PaginaInicio() {
             <option value="es">Español</option>
           </select>
 
-          {/* BOTÃO TEMA */}
+          
           <button
             type="button"
             onClick={() => setTemaEscuro(!temaEscuro)}
@@ -246,10 +246,10 @@ export function PaginaInicio() {
 
       </header>
 
-      {/* CONTEÚDO PRINCIPAL */}
+      
       <section className="flex-1 p-6 md:p-10">
 
-        {/* TÍTULO E DESCRIÇÃO */}
+        
         <h2 className="text-xl md:text-2xl font-bold mb-3">
           {t.titulo}
         </h2>
@@ -258,7 +258,7 @@ export function PaginaInicio() {
           {t.descricao}
         </p>
 
-        {/* CARTÕES CLICÁVEIS */}
+        
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 
           {inicio.map((item, index) => (
@@ -277,13 +277,7 @@ export function PaginaInicio() {
                 {t.cartoes[index].descricao}
               </p>
 
-              <div className="mt-5 text-blue-500 font-medium text-sm">
-                {idioma === "pt"
-                  ? "Acessar →"
-                  : idioma === "en"
-                    ? "Access →"
-                    : "Acceder →"}
-              </div>
+              
 
             </Link>
 
@@ -293,7 +287,7 @@ export function PaginaInicio() {
 
       </section>
 
-      {/* RODAPÉ */}
+      
       <footer className={`text-center p-4 text-xs ${temaEscuro ? "bg-slate-800 text-gray-300" : "bg-white text-gray-600"}`}>
         © {new Date().getFullYear()} - {t.escola}
       </footer>

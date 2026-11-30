@@ -5,6 +5,7 @@ import { Link } from "react-router"
 export function Login() {
   const [tema, setTema] = useState("Claro")
   const [idioma, setIdioma] = useState("Português")
+  const [mostrarSenha, setMostrarSenha] = useState(false)
 
   const traducoes: Record<string, Record<string, string>> = {
     English: {
@@ -146,16 +147,28 @@ export function Login() {
               />
             </div>
 
+            {/* Campo de senha com botão para mostrar/ocultar */}
             <div className="mb-6">
               <p className={`font-medium mb-2 ${textoMedio}`}>
                 {t("Senha")}
               </p>
 
-              <input
-                type="password"
-                placeholder={t("Digite sua senha")}
-                className={`w-full border rounded-md p-3 ${campo}`}
-              />
+              <div className="relative">
+                <input
+                  type={mostrarSenha ? "text" : "password"}
+                  placeholder={t("Digite sua senha")}
+                  className={`w-full border rounded-md p-3 pr-12 ${campo}`}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setMostrarSenha(!mostrarSenha)}
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 ${textoMedio}`}
+                  aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                >
+                  {mostrarSenha ? "🙈" : "👁"}
+                </button>
+              </div>
             </div>
 
             <button className="bg-blue-900 text-white font-medium py-2 px-8 rounded-md hover:bg-blue-800">

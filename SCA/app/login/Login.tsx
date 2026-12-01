@@ -85,7 +85,7 @@ export function Login() {
   ]
 
   const rotas: Record<string, string> = {
-    Entrar: "/perfilSecretarias",
+    Entrar: "/paginaInicio",
     Voltar: "/"
   }
 

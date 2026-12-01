@@ -34,7 +34,7 @@ export function CadastroSecretarias() {
         </header>
 
         {/* Card deslocado mais para o lado direito com inputs maiores */}
-        <div className="w-full flex justify-end">
+        <div className="w-full flex justify-center">
           {inicio.map((item) => (
             <div
               key={item.id}
@@ -76,16 +76,7 @@ export function CadastroSecretarias() {
                 />
               </div>
 
-              <div className="flex items-center gap-4 w-full">
-                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
-                  Instituição:
-                </p>
-                <input
-                  type="text"
-                  placeholder="Digite a instituição"
-                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
-                />
-              </div>
+              
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
@@ -109,16 +100,7 @@ export function CadastroSecretarias() {
                 />
               </div>
 
-              <div className="flex items-center gap-4 w-full">
-                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
-                  Série:
-                </p>
-                <input
-                  type="text"
-                  placeholder="Digite a série"
-                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
-                />
-              </div>
+              
             </div>
           ))}
         </div>

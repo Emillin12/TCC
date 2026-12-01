@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -171,195 +170,196 @@ export function CadastroAlunos() {
 
       </aside>
 
-      {/* CONTEÚDO PRINCIPAL */}
-      <div className="flex-1 min-w-0 p-6 md:p-8">
+      {/* CONTEÚDO PRINCIPAL PREENCHENDO TODA A TELA */}
+      <div className={`flex-1 min-w-0 min-h-screen p-6 md:p-10 ${cartao}`}>
 
-        <div className={`min-h-full rounded-xl shadow-lg p-6 md:p-8 ${cartao}`}>
+        {/* CABEÇALHO */}
+        <div className="flex items-center justify-between gap-4 border-b border-gray-300 pb-5 mb-8">
 
-          {/* CABEÇALHO */}
-          <div className="flex items-center justify-between gap-4 border-b border-gray-300 pb-5 mb-6">
+          <div className="flex items-center gap-4">
 
-            <div className="flex items-center gap-4">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="48"
+              height="48"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-blue-900 shrink-0"
+            >
+              <circle cx="12" cy="8" r="5" />
+              <path d="M20 21a8 8 0 0 0-16 0" />
+            </svg>
 
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="48"
-                height="48"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-blue-900 shrink-0"
-              >
-                <circle cx="12" cy="8" r="5" />
-                <path d="M20 21a8 8 0 0 0-16 0" />
-              </svg>
+            <div>
+              <h1 className="text-2xl font-semibold">
+                {t.titulo}
+              </h1>
 
-              <div>
-                <h1 className="text-2xl font-semibold">
-                  {t.titulo}
-                </h1>
-
-                <p className="text-sm opacity-70">
-                  {t.subtitulo}
-                </p>
-              </div>
-
-            </div>
-
-            {/* IDIOMA E TEMA */}
-            <div className="flex items-center gap-3 shrink-0">
-
-              <select
-                value={idioma}
-                onChange={(e) =>
-                  setIdioma(e.target.value as "pt" | "en" | "es")
-                }
-                className={`border rounded-md p-2 text-sm ${campo}`}
-              >
-                <option value="pt">Português</option>
-                <option value="en">English</option>
-                <option value="es">Español</option>
-              </select>
-
-              <button
-                type="button"
-                onClick={() => setTemaEscuro(!temaEscuro)}
-                className="rounded-md bg-blue-900 text-white px-3 py-2 text-sm hover:bg-blue-700"
-                aria-label="Alternar tema"
-              >
-                {temaEscuro ? "☀️" : "🌙"}
-              </button>
-
+              <p className="text-sm opacity-70">
+                {t.subtitulo}
+              </p>
             </div>
 
           </div>
 
-          {/* FORMULÁRIO */}
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5 px-2 md:px-6"
-          >
+          {/* IDIOMA E TEMA */}
+          <div className="flex items-center gap-3 shrink-0">
 
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.nome}</label>
-              <input
-                type="text"
-                placeholder={t.nome}
-                className={`w-full border rounded-md p-2 ${campo}`}
-              />
-            </div>
+            <select
+              value={idioma}
+              onChange={(e) =>
+                setIdioma(e.target.value as "pt" | "en" | "es")
+              }
+              className={`border rounded-md p-2 text-sm ${campo}`}
+            >
+              <option value="pt">Português</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
 
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.nascimento}</label>
-              <input
-                type="date"
-                className={`w-full border rounded-md p-2 ${campo}`}
-              />
-            </div>
+            <button
+              type="button"
+              onClick={() => setTemaEscuro(!temaEscuro)}
+              className="rounded-md bg-blue-900 text-white px-3 py-2 text-sm hover:bg-blue-700"
+              aria-label="Alternar tema"
+            >
+              {temaEscuro ? "☀️" : "🌙"}
+            </button>
 
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.cpf}</label>
-              <input
-                type="text"
-                placeholder="000.000.000-00"
-                className={`w-full border rounded-md p-2 ${campo}`}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.instituicao}</label>
-              <input
-                type="text"
-                placeholder={t.instituicao}
-                className={`w-full border rounded-md p-2 ${campo}`}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.turma}</label>
-              <select className={`w-full border rounded-md p-2 ${campo}`}>
-                <option value="">{t.selecionar}</option>
-                {t.anos.map((ano, index) => (
-                  <option key={index} value={ano}>
-                    {ano}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.turno}</label>
-              <select className={`w-full border rounded-md p-2 ${campo}`}>
-                <option value="">{t.selecionar}</option>
-                {t.turnos.map((turno, index) => (
-                  <option key={index} value={turno}>
-                    {turno}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.email}</label>
-              <input
-                type="email"
-                placeholder={t.email}
-                className={`w-full border rounded-md p-2 ${campo}`}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.endereco}</label>
-              <input
-                type="text"
-                placeholder={t.endereco}
-                className={`w-full border rounded-md p-2 ${campo}`}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.responsavel}</label>
-              <input
-                type="text"
-                placeholder={t.responsavel}
-                className={`w-full border rounded-md p-2 ${campo}`}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="font-medium">{t.telefone}</label>
-              <input
-                type="tel"
-                placeholder="(00) 00000-0000"
-                className={`w-full border rounded-md p-2 ${campo}`}
-              />
-            </div>
-
-            {/* BOTÕES */}
-            <div className="md:col-span-2 flex justify-end gap-4 mt-8">
-
-              <button
-                type="reset"
-                className="bg-gray-300 text-gray-800 font-medium py-2 px-6 rounded-md hover:bg-gray-400"
-              >
-                {t.limpar}
-              </button>
-
-              <button
-                type="submit"
-                className="bg-blue-900 text-white font-medium py-2 px-6 rounded-md hover:bg-blue-700"
-              >
-                {t.cadastrar}
-              </button>
-
-            </div>
-
-          </form>
+          </div>
 
         </div>
+
+        {/* FORMULÁRIO COMBINADO: LARGURA TOTAL + 2 COLUNAS */}
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="w-full grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6"
+        >
+
+          {/* Ocupa 100% da largura de ponta a ponta */}
+          <div className="md:col-span-2 flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.nome}</label>
+            <input
+              type="text"
+              placeholder={t.nome}
+              className={`w-full border rounded-md p-3 ${campo}`}
+            />
+          </div>
+
+          {/* 2 colunas lado a lado */}
+          <div className="flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.nascimento}</label>
+            <input
+              type="date"
+              className={`w-full border rounded-md p-3 ${campo}`}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.cpf}</label>
+            <input
+              type="text"
+              placeholder="000.000.000-00"
+              className={`w-full border rounded-md p-3 ${campo}`}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.instituicao}</label>
+            <input
+              type="text"
+              placeholder={t.instituicao}
+              className={`w-full border rounded-md p-3 ${campo}`}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.turma}</label>
+            <select className={`w-full border rounded-md p-3 ${campo}`}>
+              <option value="">{t.selecionar}</option>
+              {t.anos.map((ano, index) => (
+                <option key={index} value={ano}>
+                  {ano}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.turno}</label>
+            <select className={`w-full border rounded-md p-3 ${campo}`}>
+              <option value="">{t.selecionar}</option>
+              {t.turnos.map((turno, index) => (
+                <option key={index} value={turno}>
+                  {turno}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.email}</label>
+            <input
+              type="email"
+              placeholder={t.email}
+              className={`w-full border rounded-md p-3 ${campo}`}
+            />
+          </div>
+
+          {/* Ocupa 100% da largura de ponta a ponta */}
+          <div className="md:col-span-2 flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.endereco}</label>
+            <input
+              type="text"
+              placeholder={t.endereco}
+              className={`w-full border rounded-md p-3 ${campo}`}
+            />
+          </div>
+
+          {/* 2 colunas lado a lado */}
+          <div className="flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.responsavel}</label>
+            <input
+              type="text"
+              placeholder={t.responsavel}
+              className={`w-full border rounded-md p-3 ${campo}`}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 w-full">
+            <label className="font-medium">{t.telefone}</label>
+            <input
+              type="tel"
+              placeholder="(00) 00000-0000"
+              className={`w-full border rounded-md p-3 ${campo}`}
+            />
+          </div>
+
+          {/* BOTÕES */}
+          <div className="md:col-span-2 flex justify-end gap-4 mt-8">
+
+            <button
+              type="reset"
+              className="bg-gray-300 text-gray-800 font-medium py-2.5 px-6 rounded-md hover:bg-gray-400"
+            >
+              {t.limpar}
+            </button>
+
+            <button
+              type="submit"
+              className="bg-blue-900 text-white font-medium py-2.5 px-6 rounded-md hover:bg-blue-700"
+            >
+              {t.cadastrar}
+            </button>
+
+          </div>
+
+        </form>
+
       </div>
     </main>
   );

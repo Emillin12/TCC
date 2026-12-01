@@ -75,7 +75,6 @@ export function AlertasPendentes() {
 
   const menu = [
     { id: 2, nome: "Anexo de Atestado" },
-    { id: 3, nome: "Cadastrar Aluno" },
     { id: 4, nome: "Histórico Mensal" },
     { id: 5, nome: "Histórico Semanal" },
     { id: 6, nome: "Início" },
@@ -86,7 +85,7 @@ export function AlertasPendentes() {
   const rotas: Record<string, string> = {
     
     "Anexo de Atestado": "/anexoAtestados",
-    "Cadastrar Aluno": "/cadastroalunos",
+    
     "Histórico Mensal": "/historicoMensal",
     "Histórico Semanal": "/historicoSemanal",
     "Início": "/paginainicio",

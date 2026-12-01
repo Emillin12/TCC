@@ -143,7 +143,7 @@ export function Seguranca() {
   return (
     <main className={`min-h-screen ${fundo} p-6`}>
 
-      {/* BOTÃO VOLTAR */}
+      
       <div className="mb-4">
         <button
           type="button"
@@ -161,7 +161,7 @@ export function Seguranca() {
 
       <div className={`${painel} border rounded-md min-h-screen p-6`}>
 
-        {/* TEMA E IDIOMA */}
+        
         <div className="flex justify-end gap-4 mb-8">
 
           <div>
@@ -201,10 +201,10 @@ export function Seguranca() {
 
         </div>
 
-        {/* CONTEÚDO PRINCIPAL */}
+        
         <div className="flex flex-col lg:flex-row gap-10">
 
-          {/* PRIMEIRA PARTE */}
+        
           <div className="flex-1 space-y-6">
 
             <img
@@ -291,7 +291,7 @@ export function Seguranca() {
 
           </div>
 
-          {/* SEGUNDA PARTE */}
+          
           <div className="flex-1 space-y-6">
 
             <div className={`${escuro ? "bg-gray-700" : "bg-slate-100"} rounded-xl p-5 shadow-md`}>
@@ -322,7 +322,7 @@ export function Seguranca() {
 
             </div>
 
-            {/* TABELA */}
+            
             <div className="mt-6 overflow-x-auto">
 
               <table className={`w-full border-collapse border ${borda} text-left text-sm`}>

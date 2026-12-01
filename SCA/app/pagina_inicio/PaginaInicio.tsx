@@ -11,7 +11,7 @@ export function PaginaInicio() {
 
   const rotas: Record<string, string> = {
     "Sobre Nós": "/sobreNos",
-    "Perfil": "/cadastroAlunos",
+    "Perfil": "/perfilSecretarias",
   };
 
   const textos = {

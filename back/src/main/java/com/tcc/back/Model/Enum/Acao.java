@@ -1,3 +1,4 @@
+
 package com.tcc.back.Model.Enum;
 
 import jakarta.persistence.*;
@@ -24,10 +25,9 @@ public class Acao {
     private LocalTime horaOcorrencia;
 
     @Column(name = "tipo_ocorrencia")
-    private String tipoOcorrencia; // "ATRASO" ou "SAIDA_ANTECIPADA"
+    private String tipoOcorrencia;
 
     private String justificativa;
-
     private String observacao;
 
     @Column(name = "tipo_documento")
@@ -43,9 +43,12 @@ public class Acao {
     public Acao() {
     }
 
-    public Acao(Long id, Long idAluno, Long idTurma, LocalDate dataOcorrencia, LocalTime horaOcorrencia,
-                String tipoOcorrencia, String justificativa, String observacao,
-                String tipoDocumento, byte[] imagemDocumento, String descricaoDocumento) {
+    public Acao(Long id, Long idAluno, Long idTurma,
+                LocalDate dataOcorrencia, LocalTime horaOcorrencia,
+                String tipoOcorrencia, String justificativa,
+                String observacao, String tipoDocumento,
+                byte[] imagemDocumento, String descricaoDocumento) {
+
         this.id = id;
         this.idAluno = idAluno;
         this.idTurma = idTurma;
@@ -59,90 +62,51 @@ public class Acao {
         this.descricaoDocumento = descricaoDocumento;
     }
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public Long getIdAluno() { return idAluno; }
+    public void setIdAluno(Long idAluno) { this.idAluno = idAluno; }
 
-    public Long getIdAluno() {
-        return idAluno;
-    }
+    public Long getIdTurma() { return idTurma; }
+    public void setIdTurma(Long idTurma) { this.idTurma = idTurma; }
 
-    public void setIdAluno(Long idAluno) {
-        this.idAluno = idAluno;
-    }
-
-    public Long getIdTurma() {
-        return idTurma;
-    }
-
-    public void setIdTurma(Long idTurma) {
-        this.idTurma = idTurma;
-    }
-
-    public LocalDate getDataOcorrencia() {
-        return dataOcorrencia;
-    }
-
+    public LocalDate getDataOcorrencia() { return dataOcorrencia; }
     public void setDataOcorrencia(LocalDate dataOcorrencia) {
         this.dataOcorrencia = dataOcorrencia;
     }
 
-    public LocalTime getHoraOcorrencia() {
-        return horaOcorrencia;
-    }
-
+    public LocalTime getHoraOcorrencia() { return horaOcorrencia; }
     public void setHoraOcorrencia(LocalTime horaOcorrencia) {
         this.horaOcorrencia = horaOcorrencia;
     }
 
-    public String getTipoOcorrencia() {
-        return tipoOcorrencia;
-    }
-
+    public String getTipoOcorrencia() { return tipoOcorrencia; }
     public void setTipoOcorrencia(String tipoOcorrencia) {
         this.tipoOcorrencia = tipoOcorrencia;
     }
 
-    public String getJustificativa() {
-        return justificativa;
-    }
-
+    public String getJustificativa() { return justificativa; }
     public void setJustificativa(String justificativa) {
         this.justificativa = justificativa;
     }
 
-    public String getObservacao() {
-        return observacao;
-    }
-
+    public String getObservacao() { return observacao; }
     public void setObservacao(String observacao) {
         this.observacao = observacao;
     }
 
-    public String getTipoDocumento() {
-        return tipoDocumento;
-    }
-
+    public String getTipoDocumento() { return tipoDocumento; }
     public void setTipoDocumento(String tipoDocumento) {
         this.tipoDocumento = tipoDocumento;
     }
 
-    public byte[] getImagemDocumento() {
-        return imagemDocumento;
-    }
-
+    public byte[] getImagemDocumento() { return imagemDocumento; }
     public void setImagemDocumento(byte[] imagemDocumento) {
         this.imagemDocumento = imagemDocumento;
     }
 
-    public String getDescricaoDocumento() {
-        return descricaoDocumento;
-    }
-
+    public String getDescricaoDocumento() { return descricaoDocumento; }
     public void setDescricaoDocumento(String descricaoDocumento) {
         this.descricaoDocumento = descricaoDocumento;
     }

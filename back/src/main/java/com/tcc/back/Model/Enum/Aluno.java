@@ -2,10 +2,13 @@ package com.tcc.back.Model.Enum;
 
 import com.tcc.back.Model.Enum.Turno;
 import jakarta.persistence.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+
 import java.time.LocalDate;
 
 @Entity
-public class Aluno {
+@CrossOrigin(origins = "http://localhost:5173")
+public class   Aluno {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

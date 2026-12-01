@@ -1,10 +1,13 @@
 package com.tcc.back.Model.Enum;
 
 import jakarta.persistence.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
+@CrossOrigin(origins = "http://localhost:5173")
 public class Alerta {
 
     @Id

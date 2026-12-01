@@ -43,6 +43,7 @@ public class UsuarioRepository {
         return "Deu certo!";
     }
 
+
     public String updateUsuario(String nome, Usuario usuarioAtualizado) {
         int linhas = jdbc.update(
                 "UPDATE secretarias SET nome = ?, masp = ?, email_institucional = ?, turno = ?, senha = ? WHERE LOWER(nome) = LOWER(?)",

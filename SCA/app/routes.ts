@@ -17,10 +17,7 @@ export default [
     route("Seguranca" , "routes/seguranca.tsx"),
     route("SobreNos" , "routes/sobreNos.tsx"),
     route("perguntasFrequentes","routes/perguntas_Frequentes.tsx")
-    
 
-
-
-
-    
 ] satisfies RouteConfig;
+
+

@@ -2,8 +2,10 @@ package com.tcc.back.Model.Enum;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 @Entity
+@CrossOrigin(origins = "http://localhost:5173")
 public class Usuario {
 
     @Id
@@ -11,6 +13,8 @@ public class Usuario {
     private Long id;
 
     private String nome;
+
+    private String cpf;
 
     @Enumerated(EnumType.STRING)
     private Turno turno;
@@ -82,5 +86,13 @@ public class Usuario {
 
     public void setMasp(String masp) {
         this.masp = masp;
+    }
+
+    public String getCpf() {
+        return cpf;
+    }
+
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
     }
 }

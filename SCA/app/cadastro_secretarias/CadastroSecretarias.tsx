@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 export function CadastroSecretarias() {
   const inicio = [
     {
@@ -6,6 +8,38 @@ export function CadastroSecretarias() {
       descricao: "Preencha os dados abaixo para criar sua conta.",
     },
   ];
+
+
+  const API = "http://localhost:8081/usuarios";
+
+  type Usuario = { nome: string; turno: string; emailInstitucional: string; senha: string; masp: string; cpf: string };
+
+  
+  const [nome, setNome] = useState("");
+  const [masp, setMasp] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [emailInstitucional, setEmailInstitucional] = useState("");
+  const [turno, setTurno] = useState("");
+  const [senha, setSenha] = useState("");
+
+
+  
+
+  // POST /pokemon/add
+  function adicionar() {
+    fetch(`${API}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome, masp, cpf, emailInstitucional, turno, senha }),
+    }).then(() => {
+      setNome("");
+      setMasp("");
+      setCpf("");
+      setEmailInstitucional("");
+      setTurno("");
+      setSenha("");
+    });
+  }
 
   return (
     <main className="relative flex min-h-screen bg-gray-100 pb-24">
@@ -48,77 +82,55 @@ export function CadastroSecretarias() {
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   Nome:
                 </p>
-                <input
-                  type="text"
-                  placeholder="Digite o nome"
-                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
-                />
-              </div>
+                <input placeholder="Nome" value={nome} onChange={(e) => setNome(e.target.value)} />
 
-              <div className="flex items-center gap-4 w-full">
-                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
-                  Data de nascimento:
-                </p>
-                <input
-                  type="date"
-                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
-                />
               </div>
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   CPF:
                 </p>
-                <input
-                  type="text"
-                  placeholder="000.000.000-00"
-                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
-                />
-              </div>
+                <input placeholder="CPF" value={cpf} onChange={(e) => setCpf(e.target.value)} />
 
-              <div className="flex items-center gap-4 w-full">
-                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
-                  Instituição:
-                </p>
-                <input
-                  type="text"
-                  placeholder="Digite a instituição"
-                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
-                />
               </div>
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   E-mail institucional:
                 </p>
-                <input
-                  type="email"
-                  placeholder="email@escola.mg.gov.br"
-                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
-                />
+                <input placeholder="Email" value={emailInstitucional} onChange={(e) => setEmailInstitucional(e.target.value)} />
+
               </div>
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   Turno:
                 </p>
-                <input
-                  type="text"
-                  placeholder="Manhã / Tarde / Noite"
-                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
-                />
+                <select value={turno} onChange={(e) => setTurno(e.target.value)} >
+                  <option value="">Selecione</option>
+                  <option value="MANHA">Matutino</option>
+                  <option value="TARDE">Vespertino</option>
+                  <option value="NOITE">Noturno</option>
+                </select>
               </div>
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
-                  Série:
+                  MASP:
                 </p>
-                <input
-                  type="text"
-                  placeholder="Digite a série"
-                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
-                />
+                <input placeholder="MASP" value={masp} onChange={(e) => setMasp(e.target.value)} />
+
               </div>
+
+              <div className="flex items-center gap-4 w-full">
+                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
+                  Senha:
+                </p>
+                <input placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} />
+
+              </div>
+
+
             </div>
           ))}
         </div>
@@ -126,6 +138,7 @@ export function CadastroSecretarias() {
 
       <button
         type="button"
+        onClick={() => adicionar()}
         className="fixed bottom-6 right-6 rounded-full bg-blue-800 hover:bg-blue-700 text-white font-semibold px-8 py-3 shadow-lg cursor-pointer"
       >
         Save

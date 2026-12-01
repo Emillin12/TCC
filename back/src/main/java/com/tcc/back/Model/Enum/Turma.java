@@ -1,8 +1,10 @@
 package com.tcc.back.Model.Enum;
 
 import jakarta.persistence.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 @Entity
+@CrossOrigin(origins = "http://localhost:5173")
 public class Turma {
 
     @Id

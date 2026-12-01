@@ -68,7 +68,7 @@ export function CadastroSecretarias() {
         </header>
 
         {/* Card deslocado mais para o lado direito com inputs maiores */}
-        <div className="w-full flex justify-end">
+        <div className="w-full flex justify-center">
           {inicio.map((item) => (
             <div
               key={item.id}
@@ -92,7 +92,11 @@ export function CadastroSecretarias() {
                 </p>
                 <input placeholder="CPF" value={cpf} onChange={(e) => setCpf(e.target.value)} />
 
+<<<<<<< HEAD
               </div>
+=======
+              
+>>>>>>> e7be28116151913765ffe2b9b8b0fa296094eab3
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
@@ -114,6 +118,7 @@ export function CadastroSecretarias() {
                 </select>
               </div>
 
+<<<<<<< HEAD
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   MASP:
@@ -131,6 +136,9 @@ export function CadastroSecretarias() {
               </div>
 
 
+=======
+              
+>>>>>>> e7be28116151913765ffe2b9b8b0fa296094eab3
             </div>
           ))}
         </div>

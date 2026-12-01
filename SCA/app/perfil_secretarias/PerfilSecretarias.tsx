@@ -134,7 +134,7 @@ export function PerfilSecretaria() {
 
       <div className="bg-blue-950 to-blue-500 text-white w-64 shrink-0 flex flex-col py-4 px-4">
 
-        {/* Seta para voltar à página anterior */}
+        
         <button
           onClick={() => navegar(-1)}
           className="self-start text-2xl mb-4"

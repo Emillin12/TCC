@@ -1,51 +1,135 @@
 export function CadastroSecretarias() {
-  
   const inicio = [
     {
       id: 1,
       titulo: "Dados do Usuário",
-      descricao: "Cadastre e mantenha os dados das Secretárias atualizados.",
-    }
+      descricao: "Preencha os dados abaixo para criar sua conta.",
+    },
   ];
 
   return (
-    <main className="flex">
-      <aside className="bg-blue-900 text-white h-screen w-64 p-6">
+    <main className="relative flex min-h-screen bg-gray-100 pb-24">
+      <aside className="bg-blue-900 text-white min-h-screen w-64 p-6 shrink-0">
         <img
           className="rounded-full w-20 mb-4"
           src="https://valeindependente.com.br/wp-content/uploads/2016/04/logo-oficial-sanico.jpg"
           alt="Logo"
         />
         <h2 className="text-xl font-bold mb-2">Bem Vindo!</h2>
-        <p className="mb-2">Faça seu cadastro para acessar o Portal Escolar e aproveitar todos os recursos disponíveis.</p>
+        <p className="mb-2">
+          Faça seu cadastro para acessar o Portal Escolar e aproveitar todos os
+          recursos disponíveis.
+        </p>
       </aside>
 
-      <section className="flex-1 p-8">
-        <header className="mb-6">
-          <h1 className="text-2xl bg-transparent font-bold mb-2">Cadastro de Secretários(as)</h1>
-          <h1> Preencha os dados abaixo para criar sua conta</h1>
+      <section className="flex-1 p-8 flex flex-col">
+        {/* Cabeçalho centralizado no meio da tela */}
+        <header className="mb-8 text-center w-full">
+          <h1 className="text-2xl bg-transparent font-bold mb-2">
+            Cadastro de Secretários(as)
+          </h1>
+          <p className="text-gray-700">
+            Preencha os dados abaixo para criar sua conta.
+          </p>
         </header>
 
-        <div className=" w-300 h-300 ">
+        {/* Card deslocado mais para o lado direito com inputs maiores */}
+        <div className="w-full flex justify-end">
           {inicio.map((item) => (
-            <div key={item.id} className="bg-white rounded-lg p-6 shadow">
-              <h3 className="text-xl font-bold mb-2 text-center mr-10 ml-5">{item.titulo}</h3>
-              <p className="justify-between mr-25 ml-10"> Nome:  </p>
-              <p className="justify-between mr-25 ml-10">MASP: </p>
-              <p className="justify-between mr-25 ml-10">CPF: </p>
-              <p className="justify-between mr-25 ml-10">Instituição: </p>
-              <p className="justify-between mr-25 ml-10">E-mail Institucional: </p>
-              <p className="justify-between mr-25 ml-10">Turno: </p>
-              <p className="justify-between mr-25 ml-10">Senha: </p>
-              <button className="rounded-full bg-blue-800 text-white w-10 h-15">Save Changes</button>
+            <div
+              key={item.id}
+              className="w-full max-w-2xl bg-white rounded-lg p-7 shadow-md border border-gray-300 flex flex-col gap-4"
+            >
+              <h3 className="text-xl font-bold mb-2 text-left">
+                {item.titulo}
+              </h3>
 
+              <div className="flex items-center gap-4 w-full">
+                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
+                  Nome:
+                </p>
+                <input
+                  type="text"
+                  placeholder="Digite o nome"
+                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
+                />
+              </div>
+
+              <div className="flex items-center gap-4 w-full">
+                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
+                  Data de nascimento:
+                </p>
+                <input
+                  type="date"
+                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
+                />
+              </div>
+
+              <div className="flex items-center gap-4 w-full">
+                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
+                  CPF:
+                </p>
+                <input
+                  type="text"
+                  placeholder="000.000.000-00"
+                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
+                />
+              </div>
+
+              <div className="flex items-center gap-4 w-full">
+                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
+                  Instituição:
+                </p>
+                <input
+                  type="text"
+                  placeholder="Digite a instituição"
+                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
+                />
+              </div>
+
+              <div className="flex items-center gap-4 w-full">
+                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
+                  E-mail institucional:
+                </p>
+                <input
+                  type="email"
+                  placeholder="email@escola.mg.gov.br"
+                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
+                />
+              </div>
+
+              <div className="flex items-center gap-4 w-full">
+                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
+                  Turno:
+                </p>
+                <input
+                  type="text"
+                  placeholder="Manhã / Tarde / Noite"
+                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
+                />
+              </div>
+
+              <div className="flex items-center gap-4 w-full">
+                <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
+                  Série:
+                </p>
+                <input
+                  type="text"
+                  placeholder="Digite a série"
+                  className="flex-1 h-12 bg-white text-gray-900 text-base border-2 border-gray-700 rounded-md px-4 py-2.5 shadow-sm focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-300"
+                />
+              </div>
             </div>
-           
-          
           ))}
         </div>
       </section>
 
+      <button
+        type="button"
+        className="fixed bottom-6 right-6 rounded-full bg-blue-800 hover:bg-blue-700 text-white font-semibold px-8 py-3 shadow-lg cursor-pointer"
+      >
+        Save
+      </button>
     </main>
   );
 }

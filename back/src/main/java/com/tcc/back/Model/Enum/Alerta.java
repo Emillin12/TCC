@@ -22,7 +22,7 @@ public class Alerta {
 
     private String turma;
 
-    private String mensagem;
+    private String mensagemdeaviso;
 
     @Column(name = "limite_atingido")
     private boolean limiteAtingido;
@@ -60,7 +60,7 @@ public class Alerta {
         this.idAluno = idAluno;
         this.nomeAluno = nomeAluno;
         this.turma = turma;
-        this.mensagem = mensagem;
+        this.mensagemdeaviso = mensagemdeaviso;
         this.limiteAtingido = limiteAtingido;
         this.atrasosSemanal = atrasosSemanal;
         this.saidasAntecipadasSemanal = saidasAntecipadasSemanal;
@@ -82,8 +82,8 @@ public class Alerta {
     public String getTurma() { return turma; }
     public void setTurma(String turma) { this.turma = turma; }
 
-    public String getMensagem() { return mensagem; }
-    public void setMensagem(String mensagem) { this.mensagem = mensagem; }
+    public String getMensagem() { return mensagemdeaviso; }
+    public void setMensagem(String mensagem) { this.mensagemdeaviso = mensagemdeaviso; }
 
     public boolean isLimiteAtingido() { return limiteAtingido; }
     public void setLimiteAtingido(boolean limiteAtingido) { this.limiteAtingido = limiteAtingido; }

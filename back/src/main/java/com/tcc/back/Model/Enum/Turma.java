@@ -18,8 +18,7 @@ public class Turma {
     @Enumerated(EnumType.STRING)
     private Turno turno;
 
-    @Column(name = "ano_letivo")
-    private Integer anoLetivo; // Ex: 2026
+    // Ex: 2026
 
     public Turma() {
     }
@@ -29,7 +28,6 @@ public class Turma {
         this.nome = nome;
         this.serie = serie;
         this.turno = turno;
-        this.anoLetivo = anoLetivo;
     }
 
     public Long getId() {
@@ -64,11 +62,4 @@ public class Turma {
         this.turno = turno;
     }
 
-    public Integer getAnoLetivo() {
-        return anoLetivo;
-    }
-
-    public void setAnoLetivo(Integer anoLetivo) {
-        this.anoLetivo = anoLetivo;
-    }
 }

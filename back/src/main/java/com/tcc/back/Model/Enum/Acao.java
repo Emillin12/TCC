@@ -12,34 +12,44 @@ public class Acao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "id_aluno")
-    private Long idAluno;
+    @Column(name = "id_do_aluno")
+    private Integer idAluno;
 
-    @Column(name = "id_turma")
+    @Column(name = "id_da_turma")
     private Long idTurma;
 
-    @Column(name = "data_ocorrencia")
-    private LocalDate dataOcorrencia;
+    @Column(name = "data_do_atraso")
+    private LocalDate dataDoAtraso;
 
-    @Column(name = "hora_ocorrencia")
-    private LocalTime horaOcorrencia;
+    @Column(name = "hora_do_atraso")
+    private LocalTime horaDoAtraso;
 
+<<<<<<< Updated upstream
     @Column(name = "tipo_ocorrencia")
     private String tipoOcorrencia;
 
     private String justificativa;
     private String observacao;
+=======
+    @Column(name = "tipo_da_ocorrencia")
+    private String tipoDaOcorrencia; // "ATRASO" ou "SAIDA_ANTECIPADA"
 
-    @Column(name = "tipo_documento")
-    private String tipoDocumento;
+    private String justificativa_da_ocorrencia;
+
+    private String observacoes_adicionais;
+>>>>>>> Stashed changes
+
+    @Column(name = "tipo_do_documento")
+    private String tipoDoDocumento;
 
     @Lob
-    @Column(name = "imagem_documento")
-    private byte[] imagemDocumento;
+    @Column(name = "imagem_do_documento")
+    private byte[] imagemDoDocumento;
 
-    @Column(name = "descricao_documento")
+    @Column(name = "descricao")
     private String descricaoDocumento;
 
+<<<<<<< Updated upstream
     public Acao() {
     }
 
@@ -49,17 +59,20 @@ public class Acao {
                 String observacao, String tipoDocumento,
                 byte[] imagemDocumento, String descricaoDocumento) {
 
+=======
+    public Acao(Long id, String descricaoDocumento, byte[] imagemDoDocumento, String tipoDoDocumento, String observacoes_adicionais, String justificativa_da_ocorrencia, String tipoDaOcorrencia, LocalTime horaDoAtraso, LocalDate dataDoAtraso, Long idTurma, Long idAluno) {
+>>>>>>> Stashed changes
         this.id = id;
-        this.idAluno = idAluno;
-        this.idTurma = idTurma;
-        this.dataOcorrencia = dataOcorrencia;
-        this.horaOcorrencia = horaOcorrencia;
-        this.tipoOcorrencia = tipoOcorrencia;
-        this.justificativa = justificativa;
-        this.observacao = observacao;
-        this.tipoDocumento = tipoDocumento;
-        this.imagemDocumento = imagemDocumento;
         this.descricaoDocumento = descricaoDocumento;
+        this.imagemDoDocumento = imagemDoDocumento;
+        this.tipoDoDocumento = tipoDoDocumento;
+        this.observacoes_adicionais = observacoes_adicionais;
+        this.justificativa_da_ocorrencia = justificativa_da_ocorrencia;
+        this.tipoDaOcorrencia = tipoDaOcorrencia;
+        this.horaDoAtraso = horaDoAtraso;
+        this.dataDoAtraso = dataDoAtraso;
+        this.idTurma = idTurma;
+        this.idAluno = idAluno;
     }
 
     public Long getId() { return id; }
@@ -68,6 +81,7 @@ public class Acao {
     public Long getIdAluno() { return idAluno; }
     public void setIdAluno(Long idAluno) { this.idAluno = idAluno; }
 
+<<<<<<< Updated upstream
     public Long getIdTurma() { return idTurma; }
     public void setIdTurma(Long idTurma) { this.idTurma = idTurma; }
 
@@ -104,6 +118,78 @@ public class Acao {
     public byte[] getImagemDocumento() { return imagemDocumento; }
     public void setImagemDocumento(byte[] imagemDocumento) {
         this.imagemDocumento = imagemDocumento;
+=======
+    public Long getIdAluno() {
+        return idAluno;
+    }
+
+    public void setIdAluno(Long idAluno) {
+        this.idAluno = idAluno;
+    }
+
+    public Long getIdTurma() {
+        return idTurma;
+    }
+
+    public void setIdTurma(Long idTurma) {
+        this.idTurma = idTurma;
+    }
+
+    public LocalDate getDataDoAtraso() {
+        return dataDoAtraso;
+    }
+
+    public void setDataDoAtraso(LocalDate dataDoAtraso) {
+        this.dataDoAtraso = dataDoAtraso;
+    }
+
+    public LocalTime getHoraDoAtraso() {
+        return horaDoAtraso;
+    }
+
+    public void setHoraDoAtraso(LocalTime horaDoAtraso) {
+        this.horaDoAtraso = horaDoAtraso;
+    }
+
+    public String getTipoDaOcorrencia() {
+        return tipoDaOcorrencia;
+    }
+
+    public void setTipoDaOcorrencia(String tipoDaOcorrencia) {
+        this.tipoDaOcorrencia = tipoDaOcorrencia;
+    }
+
+    public String getJustificativa_da_ocorrencia() {
+        return justificativa_da_ocorrencia;
+    }
+
+    public void setJustificativa_da_ocorrencia(String justificativa_da_ocorrencia) {
+        this.justificativa_da_ocorrencia = justificativa_da_ocorrencia;
+    }
+
+    public String getObservacoes_adicionais() {
+        return observacoes_adicionais;
+    }
+
+    public void setObservacoes_adicionais(String observacoes_adicionais) {
+        this.observacoes_adicionais = observacoes_adicionais;
+    }
+
+    public String getTipoDoDocumento() {
+        return tipoDoDocumento;
+    }
+
+    public void setTipoDoDocumento(String tipoDoDocumento) {
+        this.tipoDoDocumento = tipoDoDocumento;
+    }
+
+    public byte[] getImagemDoDocumento() {
+        return imagemDoDocumento;
+    }
+
+    public void setImagemDoDocumento(byte[] imagemDoDocumento) {
+        this.imagemDoDocumento = imagemDoDocumento;
+>>>>>>> Stashed changes
     }
 
     public String getDescricaoDocumento() { return descricaoDocumento; }

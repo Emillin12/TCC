@@ -71,10 +71,17 @@ public class AlertaRepository {
                         "ORDER BY o.data_ocorrencia DESC, o.hora_ocorrencia DESC",
                 (linha, numero) -> new Acao(
                         linha.getLong("id"),
+<<<<<<< Updated upstream
                         linha.getLong("id_aluno"),
                         linha.getObject("id_turma", Long.class),
                         linha.getDate("data_ocorrencia") != null ? linha.getDate("data_ocorrencia").toLocalDate() : null,
                         linha.getTime("hora_ocorrencia") != null ? linha.getTime("hora_ocorrencia").toLocalTime() : null,
+=======
+                        linha.getInt("id_do_aluno"),
+                        linha.getLong("id_turma"),
+                        linha.getDate("data_do_atraso"),
+                        linha.getTime("hora_do_atraso") ,
+>>>>>>> Stashed changes
                         linha.getString("tipo_ocorrencia"),
                         linha.getString("justificativa"),
                         linha.getString("observacao"),

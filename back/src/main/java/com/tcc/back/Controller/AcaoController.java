@@ -29,36 +29,9 @@ public class AcaoController {
 
     // Cadastro com upload de arquivo de imagem (form-data)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public String registrarComAnexo(
-            @RequestParam("idAluno") Long idAluno,
-            @RequestParam(value = "idTurma", required = false) Long idTurma,
-            @RequestParam("dataOcorrencia") String dataOcorrencia,
-            @RequestParam("horaOcorrencia") String horaOcorrencia,
-            @RequestParam("tipoOcorrencia") String tipoOcorrencia,
-            @RequestParam(value = "justificativa", required = false) String justificativa,
-            @RequestParam(value = "observacao", required = false) String observacao,
-            @RequestParam(value = "tipoDocumento", required = false) String tipoDocumento,
-            @RequestParam(value = "imagemDocumento", required = false) MultipartFile imagemDocumento,
-            @RequestParam(value = "descricaoDocumento", required = false) String descricaoDocumento
-    ) throws IOException {
+    public String registrarComAnexo( Acao acao) throws IOException {
 
-        byte[] bytesImagem = (imagemDocumento != null && !imagemDocumento.isEmpty())
-                ? imagemDocumento.getBytes()
-                : null;
 
-        Acao acao = new Acao(
-                null,
-                idAluno,
-                idTurma,
-                LocalDate.parse(dataOcorrencia),
-                LocalTime.parse(horaOcorrencia),
-                tipoOcorrencia,
-                justificativa,
-                observacao,
-                tipoDocumento,
-                bytesImagem,
-                descricaoDocumento
-        );
 
         return acaoService.registrarAcao(acao);
     }

@@ -21,6 +21,7 @@ public class AcaoRepository {
 
     public List<Acao> getLista() {
         return jdbc.query(
+<<<<<<< Updated upstream
                 "SELECT o.id, o.id_aluno, o.id_turma, o.data_ocorrencia, o.hora_ocorrencia, o.tipo_ocorrencia, " +
                         "o.justificativa, o.observacao, a.tipo_documento, a.imagem_documento, a.descricao_documento " +
                         "FROM ocorrencias o " +
@@ -38,12 +39,30 @@ public class AcaoRepository {
                         linha.getString("tipo_documento"),
                         linha.getBytes("imagem_documento"),
                         linha.getString("descricao_documento")
+=======
+                "SELECT id, id_do_aluno, id_da_turma, data_do_atraso, hora_do_atraso, tipo_da_ocorrencia, " +
+                        "justificativa_da_ocorrencia, observacoes_adicionais, tipo_do_documento, imagem_do_documento, descricao " +
+                        "FROM acao ORDER BY data_do_atraso DESC, hora_do_atraso DESC",
+                (linha, numero) -> new Acao(
+                        linha.getLong("id"),
+                        linha.getLong("id_aluno"),
+                        linha.getLong("id_turma"),
+                        linha.getDate("data_do_atraso") != null ? linha.getDate("data_do_atraso").toLocalDate() : null,
+                        linha.getTime("hora_do_atraso") != null ? linha.getTime("hora_do_atraso").toLocalTime() : null,
+                        linha.getString("tipo_da_ocorrencia"),
+                        linha.getString("justificativa_da_ocorrencia"),
+                        linha.getString("observacoes_adicionais"),
+                        linha.getString("tipo_do_documento"),
+                        linha.getBytes("imagem_do_documento"),
+                        linha.getString("descricao")
+>>>>>>> Stashed changes
                 )
         );
     }
 
     @Transactional
     public String addAcao(Acao acao) {
+<<<<<<< Updated upstream
         Long id = jdbc.queryForObject(
                 "INSERT INTO ocorrencias (id_aluno, id_turma, data_ocorrencia, hora_ocorrencia, " +
                         "tipo_ocorrencia, justificativa, observacao) " +
@@ -56,6 +75,22 @@ public class AcaoRepository {
                 acao.getTipoOcorrencia(),
                 acao.getJustificativa(),
                 acao.getObservacao()
+=======
+        jdbc.update(
+                "INSERT INTO acao (id,id_do_aluno, id_da_turma,nome_do_aluno, nome_da_turma, data_do_atraso, hora_do_atraso, tipo_da_ocorrencia, " +
+                        "justificativa_da_ocorrencia, observacoes_adicionais, tipo_do_documento, imagem_do_documento, descricao) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                acao.getIdAluno(),
+                acao.getIdTurma(),
+                acao.getDataDoAtraso() != null ? Date.valueOf(acao.getDataDoAtraso()) : null,
+                acao.getHoraDoAtraso() != null ? Time.valueOf(acao.getHoraDoAtraso()) : null,
+                acao.getTipoDaOcorrencia(),
+                acao.getJustificativa_da_ocorrencia(),
+                acao.getObservacoes_adicionais(),
+                acao.getTipoDoDocumento(),
+                acao.getImagemDoDocumento(),
+                acao.getDescricaoDocumento()
+>>>>>>> Stashed changes
         );
         salvarAnexo(id, acao);
         return "Registro de ocorrência salvo com sucesso!";
@@ -64,6 +99,7 @@ public class AcaoRepository {
     @Transactional
     public String updateAcao(Long id, Acao acaoAtualizada) {
         int linhas = jdbc.update(
+<<<<<<< Updated upstream
                 "UPDATE ocorrencias SET id_aluno = ?, id_turma = ?, data_ocorrencia = ?, " +
                         "hora_ocorrencia = ?, tipo_ocorrencia = ?, justificativa = ?, observacao = ? " +
                         "WHERE id = ?",
@@ -74,6 +110,21 @@ public class AcaoRepository {
                 acaoAtualizada.getTipoOcorrencia(),
                 acaoAtualizada.getJustificativa(),
                 acaoAtualizada.getObservacao(),
+=======
+                "UPDATE acao SET id_aluno = ?, id_turma = ?, data_do_atraso = ?, hora_do_atraso = ?, " +
+                        "tipo_ocorrencia = ?, justificativa = ?, observacao = ?, tipo_documento = ?, " +
+                        "imagem_documento = ?, descricao_documento = ? WHERE id = ?",
+                acaoAtualizada.getIdAluno(),
+                acaoAtualizada.getIdTurma(),
+                acaoAtualizada.getDataDoAtraso() != null ? Date.valueOf(acaoAtualizada.getDataDoAtraso()) : null,
+                acaoAtualizada.getHoraDoAtraso() != null ? Time.valueOf(acaoAtualizada.getHoraDoAtraso()) : null,
+                acaoAtualizada.getTipoDoDocumento(),
+                acaoAtualizada.getJustificativa_da_ocorrencia(),
+                acaoAtualizada.getObservacoes_adicionais(),
+                acaoAtualizada.getTipoDoDocumento(),
+                acaoAtualizada.getImagemDoDocumento(),
+                acaoAtualizada.getDescricaoDocumento(),
+>>>>>>> Stashed changes
                 id
         );
         if (linhas == 0) {

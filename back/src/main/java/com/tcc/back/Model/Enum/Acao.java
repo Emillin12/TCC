@@ -1,4 +1,3 @@
-
 package com.tcc.back.Model.Enum;
 
 import jakarta.persistence.*;
@@ -12,113 +11,62 @@ public class Acao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "id_do_aluno")
-    private Integer idAluno;
+    @Column(name = "id_aluno")
+    private Long idAluno;
 
-    @Column(name = "id_da_turma")
+    @Column(name = "id_turma")
     private Long idTurma;
 
-    @Column(name = "data_do_atraso")
-    private LocalDate dataDoAtraso;
+    @Column(name = "data_ocorrencia")
+    private LocalDate dataOcorrencia;
 
-    @Column(name = "hora_do_atraso")
-    private LocalTime horaDoAtraso;
+    @Column(name = "hora_ocorrencia")
+    private LocalTime horaOcorrencia;
 
-<<<<<<< Updated upstream
     @Column(name = "tipo_ocorrencia")
     private String tipoOcorrencia;
 
     private String justificativa;
+
     private String observacao;
-=======
-    @Column(name = "tipo_da_ocorrencia")
-    private String tipoDaOcorrencia; // "ATRASO" ou "SAIDA_ANTECIPADA"
 
-    private String justificativa_da_ocorrencia;
-
-    private String observacoes_adicionais;
->>>>>>> Stashed changes
-
-    @Column(name = "tipo_do_documento")
-    private String tipoDoDocumento;
+    @Column(name = "tipo_documento")
+    private String tipoDocumento;
 
     @Lob
-    @Column(name = "imagem_do_documento")
-    private byte[] imagemDoDocumento;
+    @Column(name = "imagem_documento")
+    private byte[] imagemDocumento;
 
-    @Column(name = "descricao")
+    @Column(name = "descricao_documento")
     private String descricaoDocumento;
 
-<<<<<<< Updated upstream
     public Acao() {
     }
 
-    public Acao(Long id, Long idAluno, Long idTurma,
-                LocalDate dataOcorrencia, LocalTime horaOcorrencia,
-                String tipoOcorrencia, String justificativa,
-                String observacao, String tipoDocumento,
-                byte[] imagemDocumento, String descricaoDocumento) {
-
-=======
-    public Acao(Long id, String descricaoDocumento, byte[] imagemDoDocumento, String tipoDoDocumento, String observacoes_adicionais, String justificativa_da_ocorrencia, String tipoDaOcorrencia, LocalTime horaDoAtraso, LocalDate dataDoAtraso, Long idTurma, Long idAluno) {
->>>>>>> Stashed changes
+    public Acao(Long id, Long idAluno, Long idTurma, LocalDate dataOcorrencia, LocalTime horaOcorrencia,
+                String tipoOcorrencia, String justificativa, String observacao,
+                String tipoDocumento, byte[] imagemDocumento, String descricaoDocumento) {
         this.id = id;
-        this.descricaoDocumento = descricaoDocumento;
-        this.imagemDoDocumento = imagemDoDocumento;
-        this.tipoDoDocumento = tipoDoDocumento;
-        this.observacoes_adicionais = observacoes_adicionais;
-        this.justificativa_da_ocorrencia = justificativa_da_ocorrencia;
-        this.tipoDaOcorrencia = tipoDaOcorrencia;
-        this.horaDoAtraso = horaDoAtraso;
-        this.dataDoAtraso = dataDoAtraso;
-        this.idTurma = idTurma;
         this.idAluno = idAluno;
-    }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public Long getIdAluno() { return idAluno; }
-    public void setIdAluno(Long idAluno) { this.idAluno = idAluno; }
-
-<<<<<<< Updated upstream
-    public Long getIdTurma() { return idTurma; }
-    public void setIdTurma(Long idTurma) { this.idTurma = idTurma; }
-
-    public LocalDate getDataOcorrencia() { return dataOcorrencia; }
-    public void setDataOcorrencia(LocalDate dataOcorrencia) {
+        this.idTurma = idTurma;
         this.dataOcorrencia = dataOcorrencia;
-    }
-
-    public LocalTime getHoraOcorrencia() { return horaOcorrencia; }
-    public void setHoraOcorrencia(LocalTime horaOcorrencia) {
         this.horaOcorrencia = horaOcorrencia;
-    }
-
-    public String getTipoOcorrencia() { return tipoOcorrencia; }
-    public void setTipoOcorrencia(String tipoOcorrencia) {
         this.tipoOcorrencia = tipoOcorrencia;
-    }
-
-    public String getJustificativa() { return justificativa; }
-    public void setJustificativa(String justificativa) {
         this.justificativa = justificativa;
-    }
-
-    public String getObservacao() { return observacao; }
-    public void setObservacao(String observacao) {
         this.observacao = observacao;
-    }
-
-    public String getTipoDocumento() { return tipoDocumento; }
-    public void setTipoDocumento(String tipoDocumento) {
         this.tipoDocumento = tipoDocumento;
+        this.imagemDocumento = imagemDocumento;
+        this.descricaoDocumento = descricaoDocumento;
     }
 
-    public byte[] getImagemDocumento() { return imagemDocumento; }
-    public void setImagemDocumento(byte[] imagemDocumento) {
-        this.imagemDocumento = imagemDocumento;
-=======
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public Long getIdAluno() {
         return idAluno;
     }
@@ -135,65 +83,68 @@ public class Acao {
         this.idTurma = idTurma;
     }
 
-    public LocalDate getDataDoAtraso() {
-        return dataDoAtraso;
+    public LocalDate getDataOcorrencia() {
+        return dataOcorrencia;
     }
 
-    public void setDataDoAtraso(LocalDate dataDoAtraso) {
-        this.dataDoAtraso = dataDoAtraso;
+    public void setDataOcorrencia(LocalDate dataOcorrencia) {
+        this.dataOcorrencia = dataOcorrencia;
     }
 
-    public LocalTime getHoraDoAtraso() {
-        return horaDoAtraso;
+    public LocalTime getHoraOcorrencia() {
+        return horaOcorrencia;
     }
 
-    public void setHoraDoAtraso(LocalTime horaDoAtraso) {
-        this.horaDoAtraso = horaDoAtraso;
+    public void setHoraOcorrencia(LocalTime horaOcorrencia) {
+        this.horaOcorrencia = horaOcorrencia;
     }
 
-    public String getTipoDaOcorrencia() {
-        return tipoDaOcorrencia;
+    public String getTipoOcorrencia() {
+        return tipoOcorrencia;
     }
 
-    public void setTipoDaOcorrencia(String tipoDaOcorrencia) {
-        this.tipoDaOcorrencia = tipoDaOcorrencia;
+    public void setTipoOcorrencia(String tipoOcorrencia) {
+        this.tipoOcorrencia = tipoOcorrencia;
     }
 
-    public String getJustificativa_da_ocorrencia() {
-        return justificativa_da_ocorrencia;
+    public String getJustificativa() {
+        return justificativa;
     }
 
-    public void setJustificativa_da_ocorrencia(String justificativa_da_ocorrencia) {
-        this.justificativa_da_ocorrencia = justificativa_da_ocorrencia;
+    public void setJustificativa(String justificativa) {
+        this.justificativa = justificativa;
     }
 
-    public String getObservacoes_adicionais() {
-        return observacoes_adicionais;
+    public String getObservacao() {
+        return observacao;
     }
 
-    public void setObservacoes_adicionais(String observacoes_adicionais) {
-        this.observacoes_adicionais = observacoes_adicionais;
+    public void setObservacao(String observacao) {
+        this.observacao = observacao;
     }
 
-    public String getTipoDoDocumento() {
-        return tipoDoDocumento;
+    public String getTipoDocumento() {
+        return tipoDocumento;
     }
 
-    public void setTipoDoDocumento(String tipoDoDocumento) {
-        this.tipoDoDocumento = tipoDoDocumento;
+    public void setTipoDocumento(String tipoDocumento) {
+        this.tipoDocumento = tipoDocumento;
     }
 
-    public byte[] getImagemDoDocumento() {
-        return imagemDoDocumento;
+    public byte[] getImagemDocumento() {
+        return imagemDocumento;
     }
 
-    public void setImagemDoDocumento(byte[] imagemDoDocumento) {
-        this.imagemDoDocumento = imagemDoDocumento;
->>>>>>> Stashed changes
+    public void setImagemDocumento(byte[] imagemDocumento) {
+        this.imagemDocumento = imagemDocumento;
     }
 
-    public String getDescricaoDocumento() { return descricaoDocumento; }
+    public String getDescricaoDocumento() {
+        return descricaoDocumento;
+    }
+
     public void setDescricaoDocumento(String descricaoDocumento) {
         this.descricaoDocumento = descricaoDocumento;
     }
+
 }

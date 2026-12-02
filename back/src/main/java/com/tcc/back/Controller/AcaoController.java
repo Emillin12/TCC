@@ -1,3 +1,4 @@
+
 package com.tcc.back.Controller;
 
 import com.tcc.back.Model.Enum.Acao;
@@ -7,13 +8,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 
 @RestController
 @RequestMapping("/acoes")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:5173")
 public class AcaoController {
 
     private final AcaoService acaoService;
@@ -27,16 +26,27 @@ public class AcaoController {
         return acaoService.listarAcoes();
     }
 
-    // Cadastro com upload de arquivo de imagem (form-data)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public String registrarComAnexo( Acao acao) throws IOException {
+    public String registrarComAnexo(
+            @ModelAttribute Acao acao,
+            @RequestParam(value = "arquivo", required = false) MultipartFile arquivo
+    ) throws IOException {
 
+        if (arquivo != null && !arquivo.isEmpty()) {
+            acao.setImagemDocumento(arquivo.getBytes());
 
+            if (acao.getTipoDocumento() == null || acao.getTipoDocumento().isBlank()) {
+                acao.setTipoDocumento(arquivo.getContentType());
+            }
+
+            if (acao.getDescricaoDocumento() == null || acao.getDescricaoDocumento().isBlank()) {
+                acao.setDescricaoDocumento(arquivo.getOriginalFilename());
+            }
+        }
 
         return acaoService.registrarAcao(acao);
     }
 
-    // Cadastro via JSON (quando não houver upload de arquivo)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public String registrarJson(@RequestBody Acao acao) {
         return acaoService.registrarAcao(acao);

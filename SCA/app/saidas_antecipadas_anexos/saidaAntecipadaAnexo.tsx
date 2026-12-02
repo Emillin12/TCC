@@ -1,13 +1,36 @@
-
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 
+type AlunoItem = {
+  id?: number | string;
+  idAluno?: number | string;
+  nome?: string;
+  nomeAluno?: string;
+};
+
 export function SaidaAntecipadaAnexo() {
+  const API = "http://localhost:8081/acoes";
+  const API_ALUNOS = "http://localhost:8081/alunos";
+
+  const hojeISO = new Date().toISOString().split("T")[0];
+  const horaAtual = new Date().toTimeString().slice(0, 5);
+
+  const [nome, setNome] = useState("");
+  const [tipoOcorrencia, setTipoOcorrencia] = useState("saida");
+  const [turma, setTurma] = useState("");
+  const [turno, setTurno] = useState("");
+  const [dataArquivo, setDataArquivo] = useState(hojeISO);
+  const [horarioChegada, setHorarioChegada] = useState("");
+  const [horarioSaida, setHorarioSaida] = useState(horaAtual);
+  const [responsavel, setResponsavel] = useState("");
+  const [motivo, setMotivo] = useState("");
+  const [arquivo, setArquivo] = useState<File | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
   const navigate = useNavigate();
 
   const [idioma, setIdioma] = useState<"pt" | "en" | "es">("pt");
   const [temaEscuro, setTemaEscuro] = useState(false);
-  const [arquivo, setArquivo] = useState<File | null>(null);
 
   const rotas = [
     "/alertasPendentes",
@@ -18,6 +41,96 @@ export function SaidaAntecipadaAnexo() {
     "/paginainicio",
     "/registrarOcorrencia"
   ];
+
+  function limparFormulario() {
+    setNome("");
+    setTipoOcorrencia("saida");
+    setTurma("");
+    setTurno("");
+    setDataArquivo(hojeISO);
+    setHorarioChegada("");
+    setHorarioSaida(horaAtual);
+    setResponsavel("");
+    setMotivo("");
+    setArquivo(null);
+  }
+
+  function limparArquivo() {
+    setArquivo(null);
+  }
+
+  async function buscarIdAlunoPorNome(nomeDigitado: string): Promise<string | null> {
+    const respostaAlunos = await fetch(API_ALUNOS);
+    if (!respostaAlunos.ok) {
+      throw new Error("Não foi possível consultar a lista de alunos.");
+    }
+
+    const dados = await respostaAlunos.json();
+    const listaAlunos: AlunoItem[] = Array.isArray(dados) ? dados : (dados.content ?? []);
+    const termo = nomeDigitado.trim().toLowerCase();
+
+    const encontrado = listaAlunos.find((item) => {
+      const nomeAluno = (item.nome ?? item.nomeAluno ?? "").trim().toLowerCase();
+      return nomeAluno === termo || nomeAluno.includes(termo);
+    });
+
+    const idEncontrado = encontrado?.id ?? encontrado?.idAluno;
+    return idEncontrado !== undefined && idEncontrado !== null ? String(idEncontrado) : null;
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!nome.trim()) {
+      alert("Digite o nome do aluno.");
+      return;
+    }
+
+    setEnviando(true);
+
+    try {
+      const idAlunoResolvido = await buscarIdAlunoPorNome(nome);
+
+      if (!idAlunoResolvido) {
+        alert("Aluno não encontrado. Confira se o nome já está cadastrado.");
+        return;
+      }
+
+      const dataFinal = (dataArquivo || hojeISO).slice(0, 10);
+      const horaBruta = (horarioSaida || horarioChegada || horaAtual).slice(0, 5);
+      const horaFinal = horaBruta.length === 5 ? `${horaBruta}:00` : horaBruta;
+
+      const formData = new FormData();
+      formData.append("idAluno", idAlunoResolvido);
+      formData.append("dataOcorrencia", dataFinal);
+      formData.append("horaOcorrencia", horaFinal);
+      formData.append("tipoOcorrencia", tipoOcorrencia || "saida");
+      formData.append("observacao", motivo);
+      formData.append("justificativa", responsavel);
+
+      if (arquivo) {
+        formData.append("arquivo", arquivo);
+      }
+
+      const resposta = await fetch(API, {
+        method: "POST",
+        body: formData,
+      });
+
+      const mensagemServidor = await resposta.text();
+
+      if (!resposta.ok) {
+        throw new Error(mensagemServidor || `Erro HTTP: ${resposta.status}`);
+      }
+
+      alert(mensagemServidor || t.registrar);
+      limparFormulario();
+    } catch (erro) {
+      console.error("Erro ao registrar ocorrência:", erro);
+      alert(erro instanceof Error ? erro.message : "Erro ao registrar ocorrência.");
+    } finally {
+      setEnviando(false);
+    }
+  }
 
   const textos = {
     pt: {
@@ -55,6 +168,7 @@ export function SaidaAntecipadaAnexo() {
       atestado: "Atestado",
       anexar: "Anexar Atestado",
       registrar: "Registrar Ocorrência",
+      enviando: "Enviando...",
       arquivo: "Clique para selecionar um arquivo",
       limpar: "Limpar",
       anos: ["6° ano", "7° ano", "8° ano", "9° ano", "1° ano", "2° ano", "3° ano"]
@@ -95,6 +209,7 @@ export function SaidaAntecipadaAnexo() {
       atestado: "Medical Certificate",
       anexar: "Attach Certificate",
       registrar: "Register Occurrence",
+      enviando: "Sending...",
       arquivo: "Click to select a file",
       limpar: "Clear",
       anos: ["6th grade", "7th grade", "8th grade", "9th grade", "1st grade", "2nd grade", "3rd grade"]
@@ -135,6 +250,7 @@ export function SaidaAntecipadaAnexo() {
       atestado: "Certificado Médico",
       anexar: "Adjuntar Certificado",
       registrar: "Registrar Ocurrencia",
+      enviando: "Enviando...",
       arquivo: "Haga clic para seleccionar un archivo",
       limpar: "Limpiar",
       anos: ["6° año", "7° año", "8° año", "9° año", "1° año", "2° año", "3° año"]
@@ -154,10 +270,6 @@ export function SaidaAntecipadaAnexo() {
   const campo = temaEscuro
     ? "bg-slate-700 border-slate-600 text-white"
     : "bg-white border-gray-300 text-gray-700";
-
-  function limparArquivo() {
-    setArquivo(null);
-  }
 
   return (
     <main className={`flex min-h-screen w-full ${fundo}`}>
@@ -181,13 +293,13 @@ export function SaidaAntecipadaAnexo() {
         />
 
         <nav className="flex flex-col w-full gap-4">
-          {t.menu.map((nome, index) => (
+          {t.menu.map((itemMenu, index) => (
             <Link
               key={index}
               to={rotas[index]}
               className="block w-full text-left text-xs px-2 py-2 hover:text-blue-300"
             >
-              {nome}
+              {itemMenu}
             </Link>
           ))}
         </nav>
@@ -242,10 +354,7 @@ export function SaidaAntecipadaAnexo() {
 
           {/* FORMULÁRIO */}
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              alert(t.registrar);
-            }}
+            onSubmit={handleSubmit}
             className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6"
           >
 
@@ -254,6 +363,8 @@ export function SaidaAntecipadaAnexo() {
               <label className="block text-xs mb-2">{t.aluno}</label>
               <input
                 type="text"
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
                 placeholder={t.placeholderAluno}
                 className={`w-full h-10 px-3 border rounded text-sm ${campo}`}
               />
@@ -262,7 +373,11 @@ export function SaidaAntecipadaAnexo() {
             {/* TIPO DA OCORRÊNCIA */}
             <div>
               <label className="block text-xs mb-2">{t.tipo}</label>
-              <select className={`w-full h-10 px-3 border rounded text-sm ${campo}`}>
+              <select
+                value={tipoOcorrencia}
+                onChange={(e) => setTipoOcorrencia(e.target.value)}
+                className={`w-full h-10 px-3 border rounded text-sm ${campo}`}
+              >
                 <option value="">{t.selecionar}</option>
                 <option value="saida">{t.saidaAntecipada}</option>
                 <option value="atraso">{t.atraso}</option>
@@ -272,7 +387,11 @@ export function SaidaAntecipadaAnexo() {
             {/* PERÍODO */}
             <div>
               <label className="block text-xs mb-2">{t.periodo}</label>
-              <select className={`w-full h-10 px-3 border rounded text-sm ${campo}`}>
+              <select
+                value={turno}
+                onChange={(e) => setTurno(e.target.value)}
+                className={`w-full h-10 px-3 border rounded text-sm ${campo}`}
+              >
                 <option value="">{t.selecionar}</option>
                 <option value="manha">{t.manha}</option>
                 <option value="tarde">{t.tarde}</option>
@@ -285,6 +404,8 @@ export function SaidaAntecipadaAnexo() {
               <label className="block text-xs mb-2">{t.data}</label>
               <input
                 type="date"
+                value={dataArquivo}
+                onChange={(e) => setDataArquivo(e.target.value)}
                 className={`w-full h-10 px-3 border rounded text-sm ${campo}`}
               />
             </div>
@@ -292,7 +413,11 @@ export function SaidaAntecipadaAnexo() {
             {/* TURMA */}
             <div>
               <label className="block text-xs mb-2">{t.turma}</label>
-              <select className={`w-full h-10 px-3 border rounded text-sm ${campo}`}>
+              <select
+                value={turma}
+                onChange={(e) => setTurma(e.target.value)}
+                className={`w-full h-10 px-3 border rounded text-sm ${campo}`}
+              >
                 <option value="">{t.selecionarTurma}</option>
 
                 {t.anos.map((ano, index) => (
@@ -308,6 +433,8 @@ export function SaidaAntecipadaAnexo() {
               <label className="block text-xs mb-2">{t.chegada}</label>
               <input
                 type="time"
+                value={horarioChegada}
+                onChange={(e) => setHorarioChegada(e.target.value)}
                 className={`w-full h-10 px-3 border rounded text-sm ${campo}`}
               />
             </div>
@@ -317,6 +444,8 @@ export function SaidaAntecipadaAnexo() {
               <label className="block text-xs mb-2">{t.responsavel}</label>
               <input
                 type="text"
+                value={responsavel}
+                onChange={(e) => setResponsavel(e.target.value)}
                 placeholder={t.placeholderResponsavel}
                 className={`w-full h-10 px-3 border rounded text-sm ${campo}`}
               />
@@ -327,6 +456,8 @@ export function SaidaAntecipadaAnexo() {
               <label className="block text-xs mb-2">{t.saida}</label>
               <input
                 type="time"
+                value={horarioSaida}
+                onChange={(e) => setHorarioSaida(e.target.value)}
                 className={`w-full h-10 px-3 border rounded text-sm ${campo}`}
               />
             </div>
@@ -335,6 +466,8 @@ export function SaidaAntecipadaAnexo() {
             <div className="md:col-span-2">
               <label className="block text-xs mb-2">{t.motivo}</label>
               <textarea
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
                 placeholder={t.placeholderMotivo}
                 className={`w-full h-24 p-3 border rounded text-sm resize-none ${campo}`}
               />
@@ -389,8 +522,8 @@ export function SaidaAntecipadaAnexo() {
             <div className="md:col-span-2 flex flex-wrap justify-end gap-4 mt-6">
 
               <button
-                type="reset"
-                onClick={limparArquivo}
+                type="button"
+                onClick={limparFormulario}
                 className="bg-gray-300 text-gray-800 text-xs font-medium py-3 px-6 rounded-md hover:bg-gray-400"
               >
                 {t.limpar}
@@ -408,9 +541,10 @@ export function SaidaAntecipadaAnexo() {
 
               <button
                 type="submit"
-                className="bg-blue-950 text-white text-xs font-medium py-3 px-6 rounded-md hover:bg-blue-800"
+                disabled={enviando}
+                className="bg-blue-950 text-white text-xs font-medium py-3 px-6 rounded-md hover:bg-blue-800 disabled:opacity-50"
               >
-                {t.registrar}
+                {enviando ? t.enviando : t.registrar}
               </button>
 
             </div>

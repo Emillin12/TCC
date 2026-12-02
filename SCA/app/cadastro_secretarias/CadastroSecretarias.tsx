@@ -9,12 +9,17 @@ export function CadastroSecretarias() {
     },
   ];
 
-
   const API = "http://localhost:8081/usuarios";
 
-  type Usuario = { nome: string; turno: string; emailInstitucional: string; senha: string; masp: string; cpf: string };
+  type Usuario = {
+    nome: string;
+    turno: string;
+    emailInstitucional: string;
+    senha: string;
+    masp: string;
+    cpf: string;
+  };
 
-  
   const [nome, setNome] = useState("");
   const [masp, setMasp] = useState("");
   const [cpf, setCpf] = useState("");
@@ -22,15 +27,20 @@ export function CadastroSecretarias() {
   const [turno, setTurno] = useState("");
   const [senha, setSenha] = useState("");
 
-
-  
-
-  // POST /pokemon/add
   function adicionar() {
+    const novoUsuario: Usuario = {
+      nome,
+      masp,
+      cpf,
+      emailInstitucional,
+      turno,
+      senha,
+    };
+
     fetch(`${API}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nome, masp, cpf, emailInstitucional, turno, senha }),
+      body: JSON.stringify(novoUsuario),
     }).then(() => {
       setNome("");
       setMasp("");
@@ -82,35 +92,40 @@ export function CadastroSecretarias() {
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   Nome:
                 </p>
-                <input placeholder="Nome" value={nome} onChange={(e) => setNome(e.target.value)} />
-
+                <input
+                  placeholder="Nome"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                />
               </div>
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   CPF:
                 </p>
-                <input placeholder="CPF" value={cpf} onChange={(e) => setCpf(e.target.value)} />
-
-<<<<<<< HEAD
+                <input
+                  placeholder="CPF"
+                  value={cpf}
+                  onChange={(e) => setCpf(e.target.value)}
+                />
               </div>
-=======
-              
->>>>>>> e7be28116151913765ffe2b9b8b0fa296094eab3
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   E-mail institucional:
                 </p>
-                <input placeholder="Email" value={emailInstitucional} onChange={(e) => setEmailInstitucional(e.target.value)} />
-
+                <input
+                  placeholder="Email"
+                  value={emailInstitucional}
+                  onChange={(e) => setEmailInstitucional(e.target.value)}
+                />
               </div>
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   Turno:
                 </p>
-                <select value={turno} onChange={(e) => setTurno(e.target.value)} >
+                <select value={turno} onChange={(e) => setTurno(e.target.value)}>
                   <option value="">Selecione</option>
                   <option value="MANHA">Matutino</option>
                   <option value="TARDE">Vespertino</option>
@@ -118,27 +133,27 @@ export function CadastroSecretarias() {
                 </select>
               </div>
 
-<<<<<<< HEAD
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   MASP:
                 </p>
-                <input placeholder="MASP" value={masp} onChange={(e) => setMasp(e.target.value)} />
-
+                <input
+                  placeholder="MASP"
+                  value={masp}
+                  onChange={(e) => setMasp(e.target.value)}
+                />
               </div>
 
               <div className="flex items-center gap-4 w-full">
                 <p className="w-48 text-left font-semibold text-gray-900 shrink-0">
                   Senha:
                 </p>
-                <input placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} />
-
+                <input
+                  placeholder="Senha"
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
+                />
               </div>
-
-
-=======
-              
->>>>>>> e7be28116151913765ffe2b9b8b0fa296094eab3
             </div>
           ))}
         </div>

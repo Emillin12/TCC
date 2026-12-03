@@ -142,7 +142,7 @@ export function SaidaAntecipadaAnexo() {
         "Histórico Mensal",
         "Histórico Semanal",
         "Início",
-        "Registrar Ocorrência"
+      
       ],
       titulo: "Registrar Saída Antecipada / Atraso",
       subtitulo: "Preencha os dados abaixo para registrar a ocorrência do aluno",
@@ -171,7 +171,7 @@ export function SaidaAntecipadaAnexo() {
       enviando: "Enviando...",
       arquivo: "Clique para selecionar um arquivo",
       limpar: "Limpar",
-      anos: ["6° ano", "7° ano", "8° ano", "9° ano", "1° ano", "2° ano", "3° ano"]
+      anos: ["6° ano", "7° ano", "8° ano", "9° ano", "1° ano", "2° ano", "3° ano","1° ano técnico", "2° ano técnico", "3° ano técnico"]
     },
 
     en: {
@@ -212,7 +212,7 @@ export function SaidaAntecipadaAnexo() {
       enviando: "Sending...",
       arquivo: "Click to select a file",
       limpar: "Clear",
-      anos: ["6th grade", "7th grade", "8th grade", "9th grade", "1st grade", "2nd grade", "3rd grade"]
+      anos: ["6th grade", "7th grade", "8th grade", "9th grade", "1st grade", "2nd grade", "3rd grade","1st grade technical", "2nd grade technical", "3rd grade technical"]
     },
 
     es: {
@@ -253,7 +253,7 @@ export function SaidaAntecipadaAnexo() {
       enviando: "Enviando...",
       arquivo: "Haga clic para seleccionar un archivo",
       limpar: "Limpiar",
-      anos: ["6° año", "7° año", "8° año", "9° año", "1° año", "2° año", "3° año"]
+      anos: ["6° año", "7° año", "8° año", "9° año", "1° año", "2° año", "3° año", "1° año técnico", "2° año técnico", "3° año técnico"]
     }
   };
 

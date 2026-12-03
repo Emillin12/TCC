@@ -90,7 +90,8 @@ export function AlertasPendentes() {
     "Histórico Semanal": "/historicoSemanal",
     "Início": "/paginainicio",
     "Perfil Secretarias": "/perfilSecretarias",
-    "Login": "/login"
+    "Login": "/login",
+    "Historico pessoal": "/exibicaoAluno"
   }
 
   const colunas = [
@@ -383,9 +384,9 @@ export function AlertasPendentes() {
 
                     <td className={`border ${borda} px-3 py-2 w-40 ${escuro ? "bg-gray-700" : "bg-gray-200"}`}>
                       {alerta.aluno && (
-                        <button className="text-xs text-blue-500 underline">
+                        <Link to={rotas["Historico pessoal"]} className="text-xs text-blue-500 underline">
                           {t("Histórico pessoal")}
-                        </button>
+                        </Link>
                       )}
                     </td>
                   </tr>

@@ -6,15 +6,15 @@ export function PerfilSecretaria() {
   const navegar = useNavigate()
 
   const dadosPerfil = [
-    { id: 1, nome: "Nome", valor: "" },
-    { id: 2, nome: "MASP", valor: "" },
-    { id: 3, nome: "Turno", valor: "" }
+    { id: 1, nome: "Nome", valor: "Maria Fernanda Silva" },
+    { id: 2, nome: "MASP", valor: "1234567" },
+    { id: 3, nome: "Turno", valor: "Matutino" }
   ]
 
   const infoConta = [
-    { id: 1, nome: "Nome do Usuário", valor: "" },
+    { id: 1, nome: "Nome do Usuário", valor: "Maria Fernanda Silva" },
     { id: 2, nome: "Cargo", valor: "Secretaria" },
-    { id: 3, nome: "Email Institucional", valor: "" }
+    { id: 3, nome: "Email Institucional", valor: "maria@escola.com" }
   ]
 
   const preferencias = [
@@ -134,7 +134,6 @@ export function PerfilSecretaria() {
 
       <div className="bg-blue-950 to-blue-500 text-white w-64 shrink-0 flex flex-col py-4 px-4">
 
-        
         <button
           onClick={() => navegar(-1)}
           className="self-start text-2xl mb-4"

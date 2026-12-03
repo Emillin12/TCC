@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { Link } from "react-router"
 
 export function CadastroSecretarias() {
+
+  
   const inicio = [
     {
       id: 1,
@@ -49,6 +52,10 @@ export function CadastroSecretarias() {
       setTurno("");
       setSenha("");
     });
+  }
+
+  const rotas: Record<string, string> ={
+    "Salvar":"/paginaInicio",
   }
 
   return (
@@ -159,13 +166,13 @@ export function CadastroSecretarias() {
         </div>
       </section>
 
-      <button
-        type="button"
-        onClick={() => adicionar()}
-        className="fixed bottom-6 right-6 rounded-full bg-blue-800 hover:bg-blue-700 text-white font-semibold px-8 py-3 shadow-lg cursor-pointer"
-      >
-        Save
-      </button>
+      <Link
+  to="/paginaInicio"
+  onClick={() => adicionar()}
+  className="fixed bottom-6 right-6 rounded-full bg-blue-800 hover:bg-blue-700 text-white font-semibold px-5 py-2 shadow-lg cursor-pointer"
+>
+  Salvar
+</Link>
     </main>
   );
 }

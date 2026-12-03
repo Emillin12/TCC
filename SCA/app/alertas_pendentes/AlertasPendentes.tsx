@@ -1,11 +1,69 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
 
-import { useState } from "react"
-import { Link , useNavigate} from "react-router"
+type AcaoApi = {
+  id?: number;
+  idAluno?: number;
+  idTurma?: number;
+  dataOcorrencia?: string;
+  horaOcorrencia?: string;
+  tipoOcorrencia?: string;
+  justificativa?: string;
+  observacao?: string;
+};
+
+type AlunoApi = {
+  id?: number;
+  idAluno?: number;
+  nome?: string;
+  nomeAluno?: string;
+  turma?: string;
+};
+
+type TurmaApi = {
+  id?: number;
+  nome?: string;
+  serie?: string;
+};
+
+type AlertaApi = {
+  id?: number;
+  idAluno?: number;
+  nomeAluno?: string;
+  turma?: string;
+  mensagem?: string;
+  limiteAtingido?: boolean;
+  atrasosSemanal?: number;
+  saidasSemanal?: number;
+  atrasosMensal?: number;
+  saidasMensal?: number;
+  lido?: boolean;
+};
+
+type LinhaAlerta = {
+  id: number | string;
+  idAluno?: number;
+  aluno: string;
+  turma: string;
+  tipo: string;
+  quantidade: string;
+  limite: string;
+  status: string;
+  origemApi?: boolean;
+};
 
 export function AlertasPendentes() {
-  const [tema, setTema] = useState("Claro")
-  const [idioma, setIdioma] = useState("Português")
-  const navigate = useNavigate()
+  const API_ACOES = "http://localhost:8081/acoes";
+  const API_ALUNOS = "http://localhost:8081/alunos";
+  const API_TURMAS = "http://localhost:8081/turmas";
+  const API_ALERTAS = "http://localhost:8081/alertas";
+
+  const LIMITE_ATRASOS = 3;
+
+  const [tema, setTema] = useState("Claro");
+  const [idioma, setIdioma] = useState("Português");
+  const [carregando, setCarregando] = useState(false);
+  const navigate = useNavigate();
 
   const traducoes: Record<string, Record<string, string>> = {
     English: {
@@ -32,6 +90,7 @@ export function AlertasPendentes() {
       "Resolvido": "Resolved",
       "Histórico pessoal": "Personal History",
       "Adicionar linha": "Add row",
+      "Atualizar": "Refresh",
       "Tema": "Theme",
       "Claro": "Light",
       "Escuro": "Dark",
@@ -62,15 +121,16 @@ export function AlertasPendentes() {
       "Resolvido": "Resuelto",
       "Histórico pessoal": "Historial personal",
       "Adicionar linha": "Agregar fila",
+      "Atualizar": "Actualizar",
       "Tema": "Tema",
       "Claro": "Claro",
       "Escuro": "Oscuro",
       "Idioma": "Idioma"
     }
-  }
+  };
 
   function t(texto: string) {
-    return traducoes[idioma]?.[texto] ?? texto
+    return traducoes[idioma]?.[texto] ?? texto;
   }
 
   const menu = [
@@ -80,19 +140,17 @@ export function AlertasPendentes() {
     { id: 6, nome: "Início" },
     { id: 7, nome: "Perfil Secretarias" },
     { id: 8, nome: "Login" }
-  ]
+  ];
 
   const rotas: Record<string, string> = {
-    
     "Anexo de Atestado": "/anexoAtestados",
-    
     "Histórico Mensal": "/historicoMensal",
     "Histórico Semanal": "/historicoSemanal",
     "Início": "/paginainicio",
     "Perfil Secretarias": "/perfilSecretarias",
     "Login": "/login",
     "Historico pessoal": "/exibicaoAluno"
-  }
+  };
 
   const colunas = [
     { id: 1, nome: "Alunos" },
@@ -102,89 +160,215 @@ export function AlertasPendentes() {
     { id: 5, nome: "Limite" },
     { id: 6, nome: "Status" },
     { id: 7, nome: "Ações" }
-  ]
+  ];
 
-  const [alertas, setAlertas] = useState([
-    {
-      id: 1,
-      aluno: "Maria Silva",
-      turma: "9.1",
-      tipo: "Atraso",
-      quantidade: "3",
-      limite: "3",
-      status: "Alerta"
-    },
-    ...Array.from({ length: 6 }, (_, i) => ({
-      id: i + 2,
-      aluno: "",
-      turma: "",
-      tipo: "",
-      quantidade: "",
-      limite: "",
-      status: ""
-    }))
-  ])
+  const [alertas, setAlertas] = useState<LinhaAlerta[]>([]);
 
-  const escuro = tema === "Escuro"
+  async function carregarAlertasDoBanco() {
+    setCarregando(true);
+    try {
+      const [resAcoes, resAlunos, resTurmas, resAlertas] = await Promise.all([
+        fetch(API_ACOES).catch(() => null),
+        fetch(API_ALUNOS).catch(() => null),
+        fetch(API_TURMAS).catch(() => null),
+        fetch(API_ALERTAS).catch(() => null)
+      ]);
 
-  const fundo = escuro ? "bg-gray-900" : "bg-gray-100"
+      const acoesData: AcaoApi[] =
+        resAcoes && resAcoes.ok ? await resAcoes.json() : [];
+      const alunosData: AlunoApi[] =
+        resAlunos && resAlunos.ok ? await resAlunos.json() : [];
+      const turmasData: TurmaApi[] =
+        resTurmas && resTurmas.ok ? await resTurmas.json() : [];
+      const alertasBancoData: AlertaApi[] =
+        resAlertas && resAlertas.ok ? await resAlertas.json() : [];
+
+      const listaAcoes = Array.isArray(acoesData) ? acoesData : [];
+      const listaAlunos = Array.isArray(alunosData) ? alunosData : [];
+      const listaTurmas = Array.isArray(turmasData) ? turmasData : [];
+      const listaAlertasBanco = Array.isArray(alertasBancoData)
+        ? alertasBancoData
+        : [];
+
+      const mapaAlunos = new Map<number, AlunoApi>();
+      listaAlunos.forEach((aluno) => {
+        const id = aluno.id ?? aluno.idAluno;
+        if (id !== undefined) {
+          mapaAlunos.set(Number(id), aluno);
+        }
+      });
+
+      const mapaTurmas = new Map<number, string>();
+      listaTurmas.forEach((turma) => {
+        if (turma.id !== undefined) {
+          mapaTurmas.set(
+            Number(turma.id),
+            turma.nome || turma.serie || ""
+          );
+        }
+      });
+
+      // Agrupa ocorrências de ATRASO por aluno
+      const contagemAtrasosPorAluno = new Map<
+        number,
+        { quantidade: number; idTurma?: number }
+      >();
+
+      listaAcoes.forEach((acao) => {
+        const tipoNorm = (acao.tipoOcorrencia ?? "").toUpperCase();
+        if (tipoNorm === "ATRASO" && acao.idAluno !== undefined && acao.idAluno !== null) {
+          const idAluno = Number(acao.idAluno);
+          const atual = contagemAtrasosPorAluno.get(idAluno) ?? {
+            quantidade: 0,
+            idTurma: acao.idTurma
+          };
+          contagemAtrasosPorAluno.set(idAluno, {
+            quantidade: atual.quantidade + 1,
+            idTurma: acao.idTurma ?? atual.idTurma
+          });
+        }
+      });
+
+      const linhasGeradas: LinhaAlerta[] = [];
+      const alunosJaIncluidos = new Set<number>();
+
+      // 1. Alunos com >= 3 atrasos calculados diretamente da tabela de ações/ocorrências
+      contagemAtrasosPorAluno.forEach((dados, idAluno) => {
+        if (dados.quantidade >= LIMITE_ATRASOS) {
+          const infoAluno = mapaAlunos.get(idAluno);
+          const nomeAluno =
+            infoAluno?.nome ?? infoAluno?.nomeAluno ?? `Aluno #${idAluno}`;
+          const nomeTurma =
+            infoAluno?.turma ??
+            (dados.idTurma !== undefined ? mapaTurmas.get(Number(dados.idTurma)) : "") ??
+            "-";
+
+          // Verifica se já existe registro na tabela alertas para checar status 'lido'
+          const alertaSalvo = listaAlertasBanco.find(
+            (a) => Number(a.idAluno) === idAluno
+          );
+
+          linhasGeradas.push({
+            id: alertaSalvo?.id ?? `acao-aluno-${idAluno}`,
+            idAluno,
+            aluno: nomeAluno,
+            turma: nomeTurma,
+            tipo: "Atraso",
+            quantidade: String(dados.quantidade),
+            limite: String(LIMITE_ATRASOS),
+            status: alertaSalvo?.lido ? "Resolvido" : "Alerta",
+            origemApi: Boolean(alertaSalvo?.id)
+          });
+
+          alunosJaIncluidos.add(idAluno);
+        }
+      });
+
+      // 2. Complementa com registros da tabela 'alertas' que já tenham atingido >= 3 atrasos
+      listaAlertasBanco.forEach((alerta) => {
+        const idAluno = alerta.idAluno !== undefined ? Number(alerta.idAluno) : undefined;
+        const qtdAtrasos = Math.max(
+          alerta.atrasosMensal ?? 0,
+          alerta.atrasosSemanal ?? 0
+        );
+
+        if (
+          idAluno !== undefined &&
+          !alunosJaIncluidos.has(idAluno) &&
+          (qtdAtrasos >= LIMITE_ATRASOS || alerta.limiteAtingido)
+        ) {
+          const infoAluno = mapaAlunos.get(idAluno);
+          linhasGeradas.push({
+            id: alerta.id ?? `alerta-${idAluno}`,
+            idAluno,
+            aluno:
+              alerta.nomeAluno ??
+              infoAluno?.nome ??
+              infoAluno?.nomeAluno ??
+              `Aluno #${idAluno}`,
+            turma: alerta.turma ?? infoAluno?.turma ?? "-",
+            tipo: "Atraso",
+            quantidade: String(qtdAtrasos || LIMITE_ATRASOS),
+            limite: String(LIMITE_ATRASOS),
+            status: alerta.lido ? "Resolvido" : "Alerta",
+            origemApi: Boolean(alerta.id)
+          });
+          alunosJaIncluidos.add(idAluno);
+        }
+      });
+
+      setAlertas(linhasGeradas);
+    } catch (erro) {
+      console.error("Erro ao carregar alertas:", erro);
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  useEffect(() => {
+    carregarAlertasDoBanco();
+  }, []);
+
+  const escuro = tema === "Escuro";
+
+  const fundo = escuro ? "bg-gray-900" : "bg-gray-100";
 
   const painel = escuro
     ? "bg-gray-800 border-gray-700"
-    : "bg-white border-gray-300"
+    : "bg-white border-gray-300";
 
-  const textoForte = escuro ? "text-gray-100" : "text-gray-900"
+  const textoForte = escuro ? "text-gray-100" : "text-gray-900";
 
-  const textoMedio = escuro ? "text-gray-300" : "text-gray-700"
+  const textoMedio = escuro ? "text-gray-300" : "text-gray-700";
 
   const campo = escuro
     ? "bg-gray-700 border-gray-600 text-gray-100"
-    : "bg-white border-gray-300 text-gray-700"
+    : "bg-white border-gray-300 text-gray-700";
 
   const cabecalho = escuro
     ? "bg-gray-700 text-gray-200"
-    : "bg-gray-100 text-gray-700"
+    : "bg-gray-100 text-gray-700";
 
-  const borda = escuro ? "border-gray-600" : "border-gray-300"
+  const borda = escuro ? "border-gray-600" : "border-gray-300";
 
-  function atualizar(id: number, campo: string, valor: string) {
+  function atualizar(id: number | string, campoAlterado: string, valor: string) {
     setAlertas((anteriores) =>
       anteriores.map((alerta) =>
         alerta.id === id
-          ? { ...alerta, [campo]: valor }
+          ? { ...alerta, [campoAlterado]: valor }
           : alerta
       )
-    )
+    );
   }
 
   function adicionarLinha() {
-    const proximoId =
-      Math.max(...alertas.map((alerta) => alerta.id)) + 1
-
     setAlertas((anteriores) => [
       ...anteriores,
       {
-        id: proximoId,
+        id: `manual-${Date.now()}`,
         aluno: "",
         turma: "",
-        tipo: "",
+        tipo: "Atraso",
         quantidade: "",
-        limite: "",
-        status: ""
+        limite: String(LIMITE_ATRASOS),
+        status: "Alerta"
       }
-    ])
+    ]);
   }
 
   const totalAlertas = alertas.filter(
     (alerta) => alerta.status === "Alerta"
-  ).length
+  ).length;
 
-  const campoTabela = `w-full ${escuro ? "bg-gray-800 text-gray-100 focus:bg-gray-700" : "bg-white text-gray-800 focus:bg-blue-50"} px-2 py-2 text-xs outline-none`
+  const campoTabela = `w-full ${
+    escuro
+      ? "bg-gray-800 text-gray-100 focus:bg-gray-700"
+      : "bg-white text-gray-800 focus:bg-blue-50"
+  } px-2 py-2 text-xs outline-none`;
 
   return (
     <main className={`flex min-h-screen ${fundo}`}>
       <div className="bg-blue-950 text-white w-44 shrink-0 flex flex-col items-center py-3 px-2">
-
         <button
           onClick={() => navigate(-1)}
           className="self-start text-2xl mb-4"
@@ -217,7 +401,6 @@ export function AlertasPendentes() {
         <div
           className={`${painel} border rounded-md w-full min-h-screen p-8 flex flex-col`}
         >
-          
           <div className="flex flex-wrap justify-between items-start gap-4 mb-10">
             <div className="flex items-center gap-4">
               <span className="text-3xl" aria-hidden="true">
@@ -237,8 +420,16 @@ export function AlertasPendentes() {
               </div>
             </div>
 
-            
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <button
+                type="button"
+                onClick={carregarAlertasDoBanco}
+                disabled={carregando}
+                className="h-8 px-3 bg-blue-800 text-white rounded text-xs hover:bg-blue-900 disabled:opacity-50"
+              >
+                {carregando ? "..." : t("Atualizar")}
+              </button>
+
               <label className={`text-xs ${textoMedio}`}>
                 {t("Tema")}
 
@@ -268,7 +459,6 @@ export function AlertasPendentes() {
             </div>
           </div>
 
-          
           <div className="flex justify-end mb-6">
             <div className="bg-red-100 text-red-700 rounded px-5 py-3 text-center">
               <p className="text-xs font-bold">
@@ -281,9 +471,8 @@ export function AlertasPendentes() {
             </div>
           </div>
 
-          
           <div className={`overflow-x-auto border ${borda} rounded`}>
-            <table className={`w-full min-w-700px text-xs text-left border-collapse ${textoMedio}`}>
+            <table className={`w-full min-w-[700px] text-xs text-left border-collapse ${textoMedio}`}>
               <thead className={cabecalho}>
                 <tr>
                   {colunas.map((coluna) => (
@@ -298,104 +487,120 @@ export function AlertasPendentes() {
               </thead>
 
               <tbody>
-                {alertas.map((alerta) => (
-                  <tr key={alerta.id}>
-                    <td className={`border ${borda} p-0`}>
-                      <input
-                        type="text"
-                        value={alerta.aluno}
-                        onChange={(e) =>
-                          atualizar(alerta.id, "aluno", e.target.value)
-                        }
-                        className={campoTabela}
-                        aria-label="Aluno"
-                      />
-                    </td>
-
-                    <td className={`border ${borda} p-0 w-24`}>
-                      <input
-                        type="text"
-                        value={alerta.turma}
-                        onChange={(e) =>
-                          atualizar(alerta.id, "turma", e.target.value)
-                        }
-                        className={campoTabela}
-                        aria-label="Turma"
-                      />
-                    </td>
-
-                    <td className={`border ${borda} p-0 w-40`}>
-                      <select
-                        value={alerta.tipo}
-                        onChange={(e) =>
-                          atualizar(alerta.id, "tipo", e.target.value)
-                        }
-                        className={campoTabela}
-                        aria-label="Tipo"
-                      >
-                        <option value=""></option>
-                        <option value="Atraso">{t("Atraso")}</option>
-                        <option value="Saída Antecipada">
-                          {t("Saída Antecipada")}
-                        </option>
-                      </select>
-                    </td>
-
-                    <td className={`border ${borda} p-0 w-28`}>
-                      <input
-                        type="number"
-                        min="0"
-                        value={alerta.quantidade}
-                        onChange={(e) =>
-                          atualizar(alerta.id, "quantidade", e.target.value)
-                        }
-                        className={campoTabela}
-                        aria-label="Quantidade"
-                      />
-                    </td>
-
-                    <td className={`border ${borda} p-0 w-24`}>
-                      <input
-                        type="number"
-                        min="0"
-                        value={alerta.limite}
-                        onChange={(e) =>
-                          atualizar(alerta.id, "limite", e.target.value)
-                        }
-                        className={campoTabela}
-                        aria-label="Limite"
-                      />
-                    </td>
-
-                    <td className={`border ${borda} p-0 w-32`}>
-                      <select
-                        value={alerta.status}
-                        onChange={(e) =>
-                          atualizar(alerta.id, "status", e.target.value)
-                        }
-                        className={campoTabela}
-                        aria-label="Status"
-                      >
-                        <option value=""></option>
-                        <option value="Alerta">{t("Alerta")}</option>
-                        <option value="Resolvido">{t("Resolvido")}</option>
-                      </select>
-                    </td>
-
-                    <td className={`border ${borda} px-3 py-2 w-40 ${escuro ? "bg-gray-700" : "bg-gray-200"}`}>
-                      {alerta.aluno && (
-                        <Link to={rotas["Historico pessoal"]} className="text-xs text-blue-500 underline">
-                          {t("Histórico pessoal")}
-                        </Link>
-                      )}
+                {alertas.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="text-center py-8">
+                      {carregando
+                        ? "Carregando alertas..."
+                        : "Nenhum aluno com 3 ou mais atrasos encontrado."}
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  alertas.map((alerta) => (
+                    <tr key={alerta.id}>
+                      <td className={`border ${borda} p-0`}>
+                        <input
+                          type="text"
+                          value={alerta.aluno}
+                          onChange={(e) =>
+                            atualizar(alerta.id, "aluno", e.target.value)
+                          }
+                          className={campoTabela}
+                          aria-label="Aluno"
+                        />
+                      </td>
+
+                      <td className={`border ${borda} p-0 w-28`}>
+                        <input
+                          type="text"
+                          value={alerta.turma}
+                          onChange={(e) =>
+                            atualizar(alerta.id, "turma", e.target.value)
+                          }
+                          className={campoTabela}
+                          aria-label="Turma"
+                        />
+                      </td>
+
+                      <td className={`border ${borda} p-0 w-40`}>
+                        <select
+                          value={alerta.tipo}
+                          onChange={(e) =>
+                            atualizar(alerta.id, "tipo", e.target.value)
+                          }
+                          className={campoTabela}
+                          aria-label="Tipo"
+                        >
+                          <option value=""></option>
+                          <option value="Atraso">{t("Atraso")}</option>
+                          <option value="Saída Antecipada">
+                            {t("Saída Antecipada")}
+                          </option>
+                        </select>
+                      </td>
+
+                      <td className={`border ${borda} p-0 w-28`}>
+                        <input
+                          type="number"
+                          min="0"
+                          value={alerta.quantidade}
+                          onChange={(e) =>
+                            atualizar(alerta.id, "quantidade", e.target.value)
+                          }
+                          className={campoTabela}
+                          aria-label="Quantidade"
+                        />
+                      </td>
+
+                      <td className={`border ${borda} p-0 w-24`}>
+                        <input
+                          type="number"
+                          min="0"
+                          value={alerta.limite}
+                          onChange={(e) =>
+                            atualizar(alerta.id, "limite", e.target.value)
+                          }
+                          className={campoTabela}
+                          aria-label="Limite"
+                        />
+                      </td>
+
+                      <td className={`border ${borda} p-0 w-32`}>
+                        <select
+                          value={alerta.status}
+                          onChange={(e) =>
+                            atualizar(alerta.id, "status", e.target.value)
+                          }
+                          className={campoTabela}
+                          aria-label="Status"
+                        >
+                          <option value=""></option>
+                          <option value="Alerta">{t("Alerta")}</option>
+                          <option value="Resolvido">{t("Resolvido")}</option>
+                        </select>
+                      </td>
+
+                      <td className={`border ${borda} px-3 py-2 w-40 ${escuro ? "bg-gray-700" : "bg-gray-200"}`}>
+                        {alerta.aluno && (
+                          <Link
+                            to={
+                              alerta.idAluno
+                                ? `${rotas["Historico pessoal"]}?idAluno=${alerta.idAluno}`
+                                : rotas["Historico pessoal"]
+                            }
+                            className="text-xs text-blue-500 underline"
+                          >
+                            {t("Histórico pessoal")}
+                          </Link>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
 
-          
           <button
             onClick={adicionarLinha}
             className="self-start mt-4 px-4 py-2 text-xs text-white bg-blue-700 rounded hover:bg-blue-800"
@@ -405,5 +610,5 @@ export function AlertasPendentes() {
         </div>
       </div>
     </main>
-  )
+  );
 }

@@ -1,8 +1,54 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
+type AcaoApi = {
+  id: number;
+  idAluno: number;
+  idTurma?: number | null;
+  dataOcorrencia: string; // "YYYY-MM-DD"
+  horaOcorrencia: string; // "HH:mm:ss" ou "HH:mm"
+  tipoOcorrencia: string; // "ATRASO" | "SAIDA_ANTECIPADA"
+  justificativa?: string | null;
+  observacao?: string | null;
+  tipoDocumento?: string | null;
+  descricaoDocumento?: string | null;
+};
+
+type AlunoApi = {
+  id: number;
+  nome: string;
+  turma?: string | null;
+};
+
+type TurmaApi = {
+  id: number;
+  nome: string;
+};
+
+type AlertaApi = {
+  id: number;
+  lido?: boolean;
+};
+
+type RegistroHistorico = {
+  id: number;
+  data: string; // "DD/MM/YYYY"
+  dataISO: string; // "YYYY-MM-DD"
+  tipo: string; // "Atraso" | "Saída Antecipada"
+  aluno: string;
+  turma: string;
+  horarioChegada: string;
+  horarioSaida: string;
+  responsavel: string;
+  observacao: string;
+};
+
 export function HistoricoSemanal() {
+  const API_ACOES = "http://localhost:8081/acoes";
+  const API_ALUNOS = "http://localhost:8081/alunos";
+  const API_TURMAS = "http://localhost:8081/turmas";
+  const API_ALERTAS = "http://localhost:8081/alertas";
+
   const [tema, setTema] = useState("Claro");
   const [idioma, setIdioma] = useState("Português");
   const navegar = useNavigate();
@@ -43,7 +89,9 @@ export function HistoricoSemanal() {
       "Tema": "Theme",
       "Claro": "Light",
       "Escuro": "Dark",
-      "Idioma": "Language"
+      "Idioma": "Language",
+      "Carregando registros...": "Loading records...",
+      "Nenhum registro encontrado.": "No records found."
     },
     Español: {
       "Alertas Pendentes": "Alertas Pendientes",
@@ -80,7 +128,9 @@ export function HistoricoSemanal() {
       "Tema": "Tema",
       "Claro": "Claro",
       "Escuro": "Oscuro",
-      "Idioma": "Idioma"
+      "Idioma": "Idioma",
+      "Carregando registros...": "Cargando registros...",
+      "Nenhum registro encontrado.": "No se encontraron registros."
     }
   };
 
@@ -135,78 +185,192 @@ export function HistoricoSemanal() {
     { id: 8, nome: "observação" },
   ];
 
-  const registrosIniciais = [
-    ["16/06/2026", "Atraso", "José", "9° ano", "08:00", "08:10", "Secretaria", "Consulta médica"],
-    ["18/06/2026", "Saída Antecipada", "Lorena Maria", "7° ano", "12:00", "11:30", "Secretaria", "Responsável buscou"],
-    ["15/06/2026", "Atraso", "Pedro Henrique", "6° ano", "07:00", "07:20", "Secretaria", "Problemas no transporte"],
-    ["16/06/2026", "Atraso", "Ana Clara", "8° ano", "07:00", "07:15", "Secretaria", "Atraso justificado"],
-    ["17/06/2026", "Saída Antecipada", "Mariana Souza", "9° ano", "12:00", "11:00", "Secretaria", "Consulta médica"],
-    ["17/06/2026", "Atraso", "Lucas Gabriel", "1° ano EMTI", "07:00", "07:25", "Secretaria", "Ônibus atrasado"],
-    ["18/06/2026", "Atraso", "Beatriz Lima", "7° ano", "07:00", "07:12", "Secretaria", "Atraso ocasional"],
-    ["19/06/2026", "Saída Antecipada", "Rafael Oliveira", "8° ano", "12:00", "11:40", "Secretaria", "Saída autorizada"],
-    ["19/06/2026", "Atraso", "Gabriela Alves", "2° ano EMTI", "07:00", "07:30", "Secretaria", "Problema familiar"],
-    ["20/06/2026", "Atraso", "Matheus Costa", "3° ano técnico", "07:00", "07:18", "Secretaria", "Transporte escolar"],
-    ["20/06/2026", "Saída Antecipada", "Isabela Martins", "6° ano", "12:00", "11:15", "Secretaria", "Responsável autorizado"],
-    ["21/06/2026", "Atraso", "Felipe Santos", "1° ano técnico", "07:00", "07:10", "Secretaria", "Chegada após o horário"],
-    ["21/06/2026", "Atraso", "Camila Rodrigues", "2° ano técnico", "07:00", "07:22", "Secretaria", "Atraso justificado"],
-    ["22/06/2026", "Saída Antecipada", "Eduardo Silva", "3° ano EMTI", "12:00", "11:30", "Secretaria", "Consulta médica"]
-  ];
-
-  const [registros, setRegistros] = useState<string[][]>(registrosIniciais);
+  const [registros, setRegistros] = useState<RegistroHistorico[]>([]);
+  const [totalAlunosCadastrados, setTotalAlunosCadastrados] = useState<number>(0);
+  const [totalAlertasPendentes, setTotalAlertasPendentes] = useState<number>(0);
+  const [listaTurmasBanco, setListaTurmasBanco] = useState<string[]>([]);
+  const [carregando, setCarregando] = useState<boolean>(true);
+  const [erroCarga, setErroCarga] = useState<string>("");
 
   const [filtroTipo, setFiltroTipo] = useState("");
   const [filtroTurma, setFiltroTurma] = useState("");
   const [pesquisaAluno, setPesquisaAluno] = useState("");
   const [filtroData, setFiltroData] = useState("");
 
+  function formatarDataBR(dataISO?: string): string {
+    if (!dataISO) return "-";
+    const apenasData = dataISO.slice(0, 10);
+    const partes = apenasData.split("-");
+    if (partes.length !== 3) return dataISO;
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  }
+
+  function formatarHora(hora?: string): string {
+    if (!hora) return "-";
+    return hora.slice(0, 5);
+  }
+
+  function normalizarTipo(tipoApi?: string): string {
+    if (!tipoApi) return "-";
+    const upper = tipoApi.toUpperCase();
+    if (upper === "ATRASO") return "Atraso";
+    if (upper === "SAIDA_ANTECIPADA") return "Saída Antecipada";
+    return tipoApi;
+  }
+
+  async function carregarDados() {
+    setCarregando(true);
+    setErroCarga("");
+
+    try {
+      const [respAcoes, respAlunos, respTurmas, respAlertas] = await Promise.all([
+        fetch(API_ACOES),
+        fetch(API_ALUNOS).catch(() => null),
+        fetch(API_TURMAS).catch(() => null),
+        fetch(API_ALERTAS).catch(() => null),
+      ]);
+
+      if (!respAcoes.ok) {
+        throw new Error(`Erro ao carregar ocorrências (HTTP ${respAcoes.status})`);
+      }
+
+      const dadosAcoes = await respAcoes.json();
+      const listaAcoes: AcaoApi[] = Array.isArray(dadosAcoes)
+        ? dadosAcoes
+        : (dadosAcoes.content ?? []);
+
+      let listaAlunos: AlunoApi[] = [];
+      if (respAlunos && respAlunos.ok) {
+        const dadosAlunos = await respAlunos.json();
+        listaAlunos = Array.isArray(dadosAlunos)
+          ? dadosAlunos
+          : (dadosAlunos.content ?? []);
+      }
+
+      let listaTurmas: TurmaApi[] = [];
+      if (respTurmas && respTurmas.ok) {
+        const dadosTurmas = await respTurmas.json();
+        listaTurmas = Array.isArray(dadosTurmas)
+          ? dadosTurmas
+          : (dadosTurmas.content ?? []);
+      }
+
+      let listaAlertas: AlertaApi[] = [];
+      if (respAlertas && respAlertas.ok) {
+        const dadosAlertas = await respAlertas.json();
+        listaAlertas = Array.isArray(dadosAlertas)
+          ? dadosAlertas
+          : (dadosAlertas.content ?? []);
+      }
+
+      const mapaAlunos = new Map<number, AlunoApi>();
+      listaAlunos.forEach((aluno) => {
+        if (aluno.id !== undefined && aluno.id !== null) {
+          mapaAlunos.set(Number(aluno.id), aluno);
+        }
+      });
+
+      const mapaTurmas = new Map<number, string>();
+      listaTurmas.forEach((turma) => {
+        if (turma.id !== undefined && turma.id !== null) {
+          mapaTurmas.set(Number(turma.id), turma.nome);
+        }
+      });
+
+      const registrosMapeados: RegistroHistorico[] = listaAcoes.map((acao) => {
+        const alunoObj = mapaAlunos.get(Number(acao.idAluno));
+        const nomeAluno = alunoObj?.nome ?? `Aluno #${acao.idAluno}`;
+
+        const nomeTurma =
+          (acao.idTurma ? mapaTurmas.get(Number(acao.idTurma)) : null) ??
+          alunoObj?.turma ??
+          "-";
+
+        const tipoNormalizado = normalizarTipo(acao.tipoOcorrencia);
+        const horaFormatada = formatarHora(acao.horaOcorrencia);
+        const dataISO = acao.dataOcorrencia ? acao.dataOcorrencia.slice(0, 10) : "";
+
+        return {
+          id: acao.id,
+          data: formatarDataBR(acao.dataOcorrencia),
+          dataISO,
+          tipo: tipoNormalizado,
+          aluno: nomeAluno,
+          turma: nomeTurma,
+          horarioChegada: tipoNormalizado === "Atraso" ? horaFormatada : "-",
+          horarioSaida: tipoNormalizado === "Saída Antecipada" ? horaFormatada : "-",
+          responsavel: acao.observacao || "Secretaria",
+          observacao: acao.justificativa || "-",
+        };
+      });
+
+      setRegistros(registrosMapeados);
+      setTotalAlunosCadastrados(listaAlunos.length);
+
+      const pendentes = listaAlertas.filter((a) => !a.lido).length;
+      setTotalAlertasPendentes(pendentes);
+
+      const nomesTurmas = listaTurmas.length > 0
+        ? listaTurmas.map((tm) => tm.nome)
+        : [...new Set(registrosMapeados.map((r) => r.turma).filter((tm) => tm !== "-"))];
+
+      setListaTurmasBanco(nomesTurmas);
+    } catch (erro) {
+      console.error("Erro ao buscar histórico semanal:", erro);
+      setErroCarga(
+        erro instanceof Error ? erro.message : "Erro ao carregar dados do servidor."
+      );
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  useEffect(() => {
+    carregarDados();
+  }, []);
+
   function editarRegistro(
-    linha: number,
-    coluna: number,
+    idRegistro: number,
+    campoEditado: keyof RegistroHistorico,
     valor: string
   ) {
     setRegistros((anterior) =>
-      anterior.map((registro, index) =>
-        index === linha
-          ? registro.map((item, posicao) =>
-              posicao === coluna ? valor : item
-            )
-          : registro
+      anterior.map((reg) =>
+        reg.id === idRegistro ? { ...reg, [campoEditado]: valor } : reg
       )
     );
   }
 
-  const registrosFiltrados = registros
-    .map((registro, index) => ({ registro, index }))
-    .filter(({ registro }) => {
-      const tipoOk =
-        filtroTipo === "" ||
-        registro[1] === filtroTipo;
+  const hojeISO = new Date().toISOString().slice(0, 10);
 
-      const turmaOk =
-        filtroTurma === "" ||
-        registro[3] === filtroTurma;
+  const registrosFiltrados = registros.filter((registro) => {
+    const tipoOk =
+      filtroTipo === "" || registro.tipo === filtroTipo;
 
-      const alunoOk =
-        registro[2].toLowerCase().includes(
-          pesquisaAluno.toLowerCase()
-        );
+    const turmaOk =
+      filtroTurma === "" || registro.turma === filtroTurma;
 
-      const dataOk =
-        filtroData === "" ||
-        registro[0] === filtroData.split("-").reverse().join("/");
+    const alunoOk =
+      registro.aluno.toLowerCase().includes(pesquisaAluno.toLowerCase());
 
-      return tipoOk && turmaOk && alunoOk && dataOk;
-    });
+    const dataOk =
+      filtroData === "" || registro.dataISO === filtroData;
 
-  const totalAtrasos = registros.filter(
-    (r) => r[1] === "Atraso"
+    return tipoOk && turmaOk && alunoOk && dataOk;
+  });
+
+  const totalAtrasosHoje = registros.filter(
+    (r) => r.tipo === "Atraso" && r.dataISO === hojeISO
   ).length;
 
   const totalSaidas = registros.filter(
-    (r) => r[1] === "Saída Antecipada"
+    (r) => r.tipo === "Saída Antecipada"
   ).length;
 
-  const turmas = [...new Set(registros.map((r) => r[3]))];
+  const turmasUnicas =
+    listaTurmasBanco.length > 0
+      ? listaTurmasBanco
+      : [...new Set(registros.map((r) => r.turma).filter((tm) => tm !== "-"))];
 
   return (
     <main className={`flex min-h-screen ${fundo}`}>
@@ -297,13 +461,15 @@ export function HistoricoSemanal() {
 
             <div className="bg-green-600 text-white rounded-lg p-3">
               <p className="text-xs font-bold">{t("Alunos cadastrados")}</p>
-              <p className="text-3xl font-bold text-center mt-3">20</p>
+              <p className="text-3xl font-bold text-center mt-3">
+                {totalAlunosCadastrados}
+              </p>
             </div>
 
             <div className="bg-yellow-500 text-white rounded-lg p-3">
               <p className="text-xs font-bold">{t("Atrasos hoje")}</p>
               <p className="text-3xl font-bold text-center mt-3">
-                {totalAtrasos}
+                {totalAtrasosHoje}
               </p>
             </div>
 
@@ -316,7 +482,9 @@ export function HistoricoSemanal() {
 
             <div className="bg-red-500 text-white rounded-lg p-3">
               <p className="text-xs font-bold">{t("Alertas pendentes")}</p>
-              <p className="text-3xl font-bold text-center mt-3">4</p>
+              <p className="text-3xl font-bold text-center mt-3">
+                {totalAlertasPendentes}
+              </p>
             </div>
 
           </div>
@@ -361,7 +529,7 @@ export function HistoricoSemanal() {
                 className={`w-full h-9 px-2 border ${borda} rounded ${campo} text-xs`}
               >
                 <option value="">{t("Todas")}</option>
-                {turmas.map((turma) => (
+                {turmasUnicas.map((turma) => (
                   <option key={turma} value={turma}>
                     {turma}
                   </option>
@@ -383,6 +551,20 @@ export function HistoricoSemanal() {
             </div>
 
           </div>
+
+          {/* ERRO DE CARGA */}
+          {erroCarga && (
+            <div className="mb-4 p-3 rounded bg-red-100 border border-red-400 text-red-800 text-xs flex items-center justify-between">
+              <span>{erroCarga}</span>
+              <button
+                type="button"
+                onClick={carregarDados}
+                className="underline font-semibold ml-4"
+              >
+                Tentar novamente
+              </button>
+            </div>
+          )}
 
           {/* TABELA */}
           <div>
@@ -407,39 +589,117 @@ export function HistoricoSemanal() {
                 </thead>
 
                 <tbody className={textoForte}>
-                  {registrosFiltrados.length === 0 ? (
+                  {carregando ? (
                     <tr>
-                      <td
-                        colSpan={8}
-                        className="text-center py-8"
-                      >
-                        Nenhum registro encontrado.
+                      <td colSpan={8} className="text-center py-8">
+                        {t("Carregando registros...")}
+                      </td>
+                    </tr>
+                  ) : registrosFiltrados.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="text-center py-8">
+                        {t("Nenhum registro encontrado.")}
                       </td>
                     </tr>
                   ) : (
-                    registrosFiltrados.map(({ registro, index }) => (
-                      <tr key={index}>
-                        {registro.map((valor, coluna) => (
-                          <td
-                            key={coluna}
-                            contentEditable
-                            suppressContentEditableWarning
-                            onBlur={(e) =>
-                              editarRegistro(
-                                index,
-                                coluna,
-                                e.currentTarget.textContent ?? ""
-                              )
-                            }
-                            className={`border ${borda} p-2 min-w-[100px] ${
-                              escuro
-                                ? "focus:bg-gray-600"
-                                : "focus:bg-yellow-50"
-                            }`}
-                          >
-                            {valor}
-                          </td>
-                        ))}
+                    registrosFiltrados.map((reg) => (
+                      <tr key={reg.id}>
+                        <td
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            editarRegistro(reg.id, "data", e.currentTarget.textContent ?? "")
+                          }
+                          className={`border ${borda} p-2 min-w-[100px] ${
+                            escuro ? "focus:bg-gray-600" : "focus:bg-yellow-50"
+                          }`}
+                        >
+                          {reg.data}
+                        </td>
+                        <td
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            editarRegistro(reg.id, "tipo", e.currentTarget.textContent ?? "")
+                          }
+                          className={`border ${borda} p-2 min-w-[100px] ${
+                            escuro ? "focus:bg-gray-600" : "focus:bg-yellow-50"
+                          }`}
+                        >
+                          {reg.tipo}
+                        </td>
+                        <td
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            editarRegistro(reg.id, "aluno", e.currentTarget.textContent ?? "")
+                          }
+                          className={`border ${borda} p-2 min-w-[100px] ${
+                            escuro ? "focus:bg-gray-600" : "focus:bg-yellow-50"
+                          }`}
+                        >
+                          {reg.aluno}
+                        </td>
+                        <td
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            editarRegistro(reg.id, "turma", e.currentTarget.textContent ?? "")
+                          }
+                          className={`border ${borda} p-2 min-w-[100px] ${
+                            escuro ? "focus:bg-gray-600" : "focus:bg-yellow-50"
+                          }`}
+                        >
+                          {reg.turma}
+                        </td>
+                        <td
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            editarRegistro(reg.id, "horarioChegada", e.currentTarget.textContent ?? "")
+                          }
+                          className={`border ${borda} p-2 min-w-[100px] ${
+                            escuro ? "focus:bg-gray-600" : "focus:bg-yellow-50"
+                          }`}
+                        >
+                          {reg.horarioChegada}
+                        </td>
+                        <td
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            editarRegistro(reg.id, "horarioSaida", e.currentTarget.textContent ?? "")
+                          }
+                          className={`border ${borda} p-2 min-w-[100px] ${
+                            escuro ? "focus:bg-gray-600" : "focus:bg-yellow-50"
+                          }`}
+                        >
+                          {reg.horarioSaida}
+                        </td>
+                        <td
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            editarRegistro(reg.id, "responsavel", e.currentTarget.textContent ?? "")
+                          }
+                          className={`border ${borda} p-2 min-w-[100px] ${
+                            escuro ? "focus:bg-gray-600" : "focus:bg-yellow-50"
+                          }`}
+                        >
+                          {reg.responsavel}
+                        </td>
+                        <td
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            editarRegistro(reg.id, "observacao", e.currentTarget.textContent ?? "")
+                          }
+                          className={`border ${borda} p-2 min-w-[100px] ${
+                            escuro ? "focus:bg-gray-600" : "focus:bg-yellow-50"
+                          }`}
+                        >
+                          {reg.observacao}
+                        </td>
                       </tr>
                     ))
                   )}

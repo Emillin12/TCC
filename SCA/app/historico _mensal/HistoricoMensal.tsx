@@ -1,6 +1,30 @@
-
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+
+type AcaoAPI = {
+  id: number;
+  idAluno: number;
+  idTurma?: number | null;
+  dataOcorrencia: string;
+  horaOcorrencia: string;
+  tipoOcorrencia: string;
+  justificativa?: string | null;
+  observacao?: string | null;
+};
+
+type AlunoAPI = {
+  id: number;
+  nome: string;
+  turma?: string | null;
+  turno?: string | null;
+};
+
+type TurmaAPI = {
+  id: number;
+  nome: string;
+  serie?: string | null;
+  turno?: string | null;
+};
 
 type Registro = {
   id: number;
@@ -14,133 +38,161 @@ type Registro = {
   observacao: string;
 };
 
-// REGISTROS FICTÍCIOS PARA SIMULAÇÃO
-const registrosExemplo: Registro[] = [
-  {
-    id: 1,
-    data: "2026-05-04",
-    tipo: "Atraso",
-    aluno: "João Pedro",
-    turma: "6º A",
-    previsto: "07:00",
-    real: "07:25",
-    situacao: "25 minutos de atraso",
-    observacao: "Atraso por motivo de transporte."
-  },
-  {
-    id: 2,
-    data: "2026-05-05",
-    tipo: "Saída Antecipada",
-    aluno: "Maria Eduarda",
-    turma: "7º B",
-    previsto: "12:00",
-    real: "11:15",
-    situacao: "45 minutos de antecipação",
-    observacao: "Saída autorizada pelo responsável."
-  },
-  {
-    id: 3,
-    data: "2026-05-06",
-    tipo: "Atraso",
-    aluno: "Lucas Gabriel",
-    turma: "8º A",
-    previsto: "07:00",
-    real: "07:18",
-    situacao: "18 minutos de atraso",
-    observacao: "Chegou após o início da aula."
-  },
-  {
-    id: 4,
-    data: "2026-05-08",
-    tipo: "Atraso",
-    aluno: "Ana Clara",
-    turma: "6º B",
-    previsto: "07:00",
-    real: "07:35",
-    situacao: "35 minutos de atraso",
-    observacao: "Atraso justificado pelo responsável."
-  },
-  {
-    id: 5,
-    data: "2026-05-11",
-    tipo: "Saída Antecipada",
-    aluno: "Pedro Henrique",
-    turma: "9º A",
-    previsto: "12:00",
-    real: "11:30",
-    situacao: "30 minutos de antecipação",
-    observacao: "Consulta médica."
-  },
-  {
-    id: 6,
-    data: "2026-05-12",
-    tipo: "Atraso",
-    aluno: "Gabriela Souza",
-    turma: "7º A",
-    previsto: "07:00",
-    real: "07:12",
-    situacao: "12 minutos de atraso",
-    observacao: "Atraso ocasional."
-  },
-  {
-    id: 7,
-    data: "2026-05-14",
-    tipo: "Saída Antecipada",
-    aluno: "Rafael Oliveira",
-    turma: "8º B",
-    previsto: "12:00",
-    real: "11:40",
-    situacao: "20 minutos de antecipação",
-    observacao: "Responsável buscou o aluno."
-  },
-  {
-    id: 8,
-    data: "2026-05-18",
-    tipo: "Atraso",
-    aluno: "Beatriz Lima",
-    turma: "6º A",
-    previsto: "07:00",
-    real: "07:20",
-    situacao: "20 minutos de atraso",
-    observacao: "Problemas no transporte escolar."
-  },
-  {
-    id: 9,
-    data: "2026-05-20",
-    tipo: "Atraso",
-    aluno: "Matheus Costa",
-    turma: "9º B",
-    previsto: "07:00",
-    real: "07:10",
-    situacao: "10 minutos de atraso",
-    observacao: "Chegada após o horário."
-  },
-  {
-    id: 10,
-    data: "2026-05-22",
-    tipo: "Saída Antecipada",
-    aluno: "Isabela Martins",
-    turma: "7º B",
-    previsto: "12:00",
-    real: "11:00",
-    situacao: "60 minutos de antecipação",
-    observacao: "Saída autorizada pela direção."
+function calcularDiferencaMinutos(previsto: string, real: string): number | null {
+  const [hPrev, mPrev] = previsto.split(":").map(Number);
+  const [hReal, mReal] = real.split(":").map(Number);
+
+  if (
+    Number.isNaN(hPrev) ||
+    Number.isNaN(mPrev) ||
+    Number.isNaN(hReal) ||
+    Number.isNaN(mReal)
+  ) {
+    return null;
   }
-];
+
+  return Math.abs(hReal * 60 + mReal - (hPrev * 60 + mPrev));
+}
+
+function obterHorarioPrevisto(turno?: string | null, ehAtraso?: boolean): string {
+  const t = (turno ?? "").toUpperCase();
+  if (t === "TARDE") {
+    return ehAtraso ? "13:00" : "17:30";
+  }
+  if (t === "NOITE") {
+    return ehAtraso ? "19:00" : "22:30";
+  }
+  if (t === "INTEGRAL") {
+    return ehAtraso ? "07:00" : "16:30";
+  }
+  return ehAtraso ? "07:00" : "12:00";
+}
 
 export function HistoricoMensal() {
-  const navegar = useNavigate();
+  const API_ACOES = "http://localhost:8081/acoes";
+  const API_ALUNOS = "http://localhost:8081/alunos";
+  const API_TURMAS = "http://localhost:8081/turmas";
 
-  const [lista, setLista] = useState<Registro[]>(registrosExemplo);
-  const [filtroMes, setFiltroMes] = useState("Maio");
-  const [filtroTurma, setFiltroTurma] = useState("");
-  const [tema, setTema] = useState("Claro");
+  const navegar = useNavigate();
 
   const meses = [
     "Janeiro", "Fevereiro", "Março", "Abril",
     "Maio", "Junho", "Julho", "Agosto",
     "Setembro", "Outubro", "Novembro", "Dezembro"
   ];
+
+  const mesAtualNome = meses[new Date().getMonth()];
+
+  const [lista, setLista] = useState<Registro[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const [filtroMes, setFiltroMes] = useState(mesAtualNome);
+  const [filtroTurma, setFiltroTurma] = useState("");
+  const [tema, setTema] = useState("Claro");
+
+  async function carregarDados() {
+    setCarregando(true);
+    setErro(null);
+
+    try {
+      const [resAcoes, resAlunos, resTurmas] = await Promise.all([
+        fetch(API_ACOES),
+        fetch(API_ALUNOS),
+        fetch(API_TURMAS),
+      ]);
+
+      if (!resAcoes.ok) {
+        throw new Error(`Erro ao carregar ocorrências (${resAcoes.status})`);
+      }
+
+      const dadosAcoes = await resAcoes.json();
+      const dadosAlunos = resAlunos.ok ? await resAlunos.json() : [];
+      const dadosTurmas = resTurmas.ok ? await resTurmas.json() : [];
+
+      const listaAcoes: AcaoAPI[] = Array.isArray(dadosAcoes)
+        ? dadosAcoes
+        : dadosAcoes.content ?? [];
+      const listaAlunos: AlunoAPI[] = Array.isArray(dadosAlunos)
+        ? dadosAlunos
+        : dadosAlunos.content ?? [];
+      const listaTurmas: TurmaAPI[] = Array.isArray(dadosTurmas)
+        ? dadosTurmas
+        : dadosTurmas.content ?? [];
+
+      const mapaAlunos = new Map<number, AlunoAPI>();
+      listaAlunos.forEach((aluno) => {
+        mapaAlunos.set(Number(aluno.id), aluno);
+      });
+
+      const mapaTurmas = new Map<number, TurmaAPI>();
+      listaTurmas.forEach((turma) => {
+        mapaTurmas.set(Number(turma.id), turma);
+      });
+
+      const registrosMapeados: Registro[] = listaAcoes.map((acao) => {
+        const alunoObj = mapaAlunos.get(Number(acao.idAluno));
+        const turmaObj =
+          acao.idTurma !== undefined && acao.idTurma !== null
+            ? mapaTurmas.get(Number(acao.idTurma))
+            : undefined;
+
+        const nomeAluno = alunoObj?.nome ?? `Aluno #${acao.idAluno}`;
+        const nomeTurma =
+          turmaObj?.nome ?? alunoObj?.turma ?? "Sem turma";
+        const turnoAluno = turmaObj?.turno ?? alunoObj?.turno ?? "MANHA";
+
+        const ehAtraso = acao.tipoOcorrencia === "ATRASO";
+        const tipoFormatado = ehAtraso ? "Atraso" : "Saída Antecipada";
+
+        const horaReal = (acao.horaOcorrencia ?? "").slice(0, 5) || "--:--";
+        const horaPrevista = obterHorarioPrevisto(turnoAluno, ehAtraso);
+
+        const diffMin =
+          horaReal !== "--:--"
+            ? calcularDiferencaMinutos(horaPrevista, horaReal)
+            : null;
+
+        const situacaoTexto =
+          diffMin !== null
+            ? ehAtraso
+              ? `${diffMin} minutos de atraso`
+              : `${diffMin} minutos de antecipação`
+            : tipoFormatado;
+
+        const detalhesObs = [acao.justificativa, acao.observacao]
+          .filter((item) => item && item.trim().length > 0)
+          .join(" - ");
+
+        return {
+          id: acao.id,
+          data: (acao.dataOcorrencia ?? "").slice(0, 10),
+          tipo: tipoFormatado,
+          aluno: nomeAluno,
+          turma: nomeTurma,
+          previsto: horaPrevista,
+          real: horaReal,
+          situacao: situacaoTexto,
+          observacao: detalhesObs || "Sem observação.",
+        };
+      });
+
+      setLista(registrosMapeados);
+    } catch (err) {
+      console.error("Erro ao buscar histórico mensal:", err);
+      setErro(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível carregar os registros do servidor."
+      );
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  useEffect(() => {
+    carregarDados();
+  }, []);
 
   const menu = [
     { id: 1, nome: "Alertas Pendentes", rota: "/alertasPendentes" },
@@ -151,21 +203,20 @@ export function HistoricoMensal() {
     { id: 6, nome: "Início", rota: "/paginainicio" },
   ];
 
-  // FILTRAR REGISTROS PELO MÊS E PELA TURMA
-  const registrosFiltrados = lista.filter((registro) => {
-    const mesRegistro =
-      meses[Number(registro.data.split("-")[1]) - 1];
+  const registrosFiltrados = useMemo(() => {
+    return lista.filter((registro) => {
+      const partesData = registro.data.split("-");
+      const indiceMes =
+        partesData.length >= 2 ? Number(partesData[1]) - 1 : -1;
+      const mesRegistro = meses[indiceMes] ?? "";
 
-    const mesOk =
-      filtroMes === "" || mesRegistro === filtroMes;
+      const mesOk = filtroMes === "" || mesRegistro === filtroMes;
+      const turmaOk = filtroTurma === "" || registro.turma === filtroTurma;
 
-    const turmaOk =
-      filtroTurma === "" || registro.turma === filtroTurma;
+      return mesOk && turmaOk;
+    });
+  }, [lista, filtroMes, filtroTurma]);
 
-    return mesOk && turmaOk;
-  });
-
-  // CALCULAR OS CARDS AUTOMATICAMENTE
   const totalAtrasos = registrosFiltrados.filter(
     (r) => r.tipo === "Atraso"
   ).length;
@@ -176,35 +227,22 @@ export function HistoricoMensal() {
 
   const totalRegistros = registrosFiltrados.length;
 
-  const dias = new Set(
-    registrosFiltrados.map((r) => r.data)
-  ).size;
+  const dias = new Set(registrosFiltrados.map((r) => r.data)).size;
 
-  const media = dias > 0
-    ? (totalRegistros / dias).toFixed(1)
-    : "0";
+  const media = dias > 0 ? (totalRegistros / dias).toFixed(1) : "0";
 
-  // TURMAS DISPONÍVEIS
   const turmas = [...new Set(lista.map((r) => r.turma))];
 
-  // RESUMO POR TURMA
   const resumoTurmas = turmas.map((turma) => {
-    const registros = registrosFiltrados.filter(
-      (r) => r.turma === turma
-    );
+    const registros = registrosFiltrados.filter((r) => r.turma === turma);
 
     return {
       turma,
-      atrasos: registros.filter(
-        (r) => r.tipo === "Atraso"
-      ).length,
-      saidas: registros.filter(
-        (r) => r.tipo === "Saída Antecipada"
-      ).length,
+      atrasos: registros.filter((r) => r.tipo === "Atraso").length,
+      saidas: registros.filter((r) => r.tipo === "Saída Antecipada").length,
     };
   });
 
-  // TEMA CLARO E ESCURO
   const escuro = tema === "Escuro";
 
   const fundo = escuro ? "bg-gray-900" : "bg-gray-100";
@@ -228,10 +266,8 @@ export function HistoricoMensal() {
 
   return (
     <main className={`flex min-h-screen ${fundo}`}>
-
       {/* MENU LATERAL */}
       <aside className="bg-blue-950 text-white w-44 shrink-0 flex flex-col items-center py-3 px-2">
-
         <button
           onClick={() => navegar(-1)}
           className="self-start text-2xl mb-4"
@@ -250,25 +286,19 @@ export function HistoricoMensal() {
             key={item.id}
             to={item.rota}
             className={`block w-full text-left text-xs px-2 py-2 mb-5 rounded transition hover:bg-blue-800 ${
-              item.nome === "Histórico Mensal"
-                ? "bg-blue-800"
-                : ""
+              item.nome === "Histórico Mensal" ? "bg-blue-800" : ""
             }`}
           >
             {item.nome}
           </Link>
         ))}
-
       </aside>
 
       {/* CONTEÚDO */}
       <div className="flex-1 min-w-0 p-6">
-
         <div className={`${painel} border rounded-md w-full min-h-screen p-8`}>
-
           {/* CABEÇALHO */}
           <div className="flex flex-wrap justify-between items-center gap-4 mb-10">
-
             <div className="flex items-center gap-4">
               <span className="text-3xl">📅</span>
 
@@ -286,7 +316,6 @@ export function HistoricoMensal() {
             <div>
               <label className={`text-xs ${textoMedio}`}>
                 Tema
-
                 <select
                   value={tema}
                   onChange={(e) => setTema(e.target.value)}
@@ -297,12 +326,16 @@ export function HistoricoMensal() {
                 </select>
               </label>
             </div>
-
           </div>
+
+          {erro && (
+            <div className="mb-6 rounded border border-red-400 bg-red-100 px-4 py-3 text-xs text-red-800">
+              {erro}
+            </div>
+          )}
 
           {/* CARDS */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl mb-8">
-
             <div className="bg-blue-300 rounded-lg p-4 min-h-32 flex flex-col justify-between">
               <p className="text-xs text-gray-900">Atrasos no mês</p>
               <p className="text-4xl text-center text-gray-900">
@@ -316,26 +349,18 @@ export function HistoricoMensal() {
               <p className="text-4xl text-center text-gray-900">
                 {totalRegistros}
               </p>
-              <p className="text-xs text-gray-900">
-                Atrasos e saídas
-              </p>
+              <p className="text-xs text-gray-900">Atrasos e saídas</p>
             </div>
 
             <div className="bg-yellow-200 rounded-lg p-4 min-h-32 flex flex-col justify-between">
               <p className="text-xs text-gray-900">Média de registros por dia</p>
-              <p className="text-4xl text-center text-gray-900">
-                {media}
-              </p>
-              <p className="text-xs text-gray-900">
-                Saídas: {totalSaidas}
-              </p>
+              <p className="text-4xl text-center text-gray-900">{media}</p>
+              <p className="text-xs text-gray-900">Saídas: {totalSaidas}</p>
             </div>
-
           </div>
 
           {/* FILTROS */}
           <div className="flex flex-wrap gap-6 mb-8">
-
             <select
               value={filtroMes}
               onChange={(e) => setFiltroMes(e.target.value)}
@@ -365,21 +390,22 @@ export function HistoricoMensal() {
             </select>
 
             <button
-              onClick={() => setLista([...registrosExemplo])}
-              className="bg-blue-800 text-white px-4 py-2 rounded text-xs hover:bg-blue-900"
+              onClick={carregarDados}
+              disabled={carregando}
+              className="bg-blue-800 text-white px-4 py-2 rounded text-xs hover:bg-blue-900 disabled:opacity-50"
             >
-              Restaurar registros
+              {carregando ? "Atualizando..." : "Atualizar registros"}
             </button>
-
           </div>
 
           {/* TABELA PRINCIPAL */}
           <div className="flex flex-col xl:flex-row gap-8">
-
-            <div className={`flex-1 min-w-0 overflow-x-auto border ${borda} rounded`}>
-
-              <table className={`w-full min-w-[700px] text-xs text-left border-collapse ${textoMedio}`}>
-
+            <div
+              className={`flex-1 min-w-0 overflow-x-auto border ${borda} rounded`}
+            >
+              <table
+                className={`w-full min-w-[700px] text-xs text-left border-collapse ${textoMedio}`}
+              >
                 <thead className={cabecalho}>
                   <tr>
                     {[
@@ -403,8 +429,13 @@ export function HistoricoMensal() {
                 </thead>
 
                 <tbody>
-
-                  {registrosFiltrados.length === 0 ? (
+                  {carregando ? (
+                    <tr>
+                      <td colSpan={8} className="text-center py-8">
+                        Carregando registros...
+                      </td>
+                    </tr>
+                  ) : registrosFiltrados.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="text-center py-8">
                         Nenhum registro encontrado.
@@ -413,9 +444,8 @@ export function HistoricoMensal() {
                   ) : (
                     registrosFiltrados.map((registro) => (
                       <tr key={registro.id}>
-
                         <td className={`border ${borda} px-3 py-2`}>
-                          {registro.data}
+                          {registro.data.split("-").reverse().join("/")}
                         </td>
 
                         <td className={`border ${borda} px-3 py-2`}>
@@ -445,63 +475,56 @@ export function HistoricoMensal() {
                         <td className={`border ${borda} px-3 py-2`}>
                           {registro.observacao}
                         </td>
-
                       </tr>
                     ))
                   )}
-
                 </tbody>
               </table>
-
             </div>
 
             {/* RESUMO POR TURMA */}
             <div className="flex flex-col gap-6 xl:w-80 shrink-0">
-
               <div className={`border ${borda} rounded overflow-hidden`}>
-
                 <h2 className={`p-3 font-semibold text-sm ${texto}`}>
                   Resumo por turma
                 </h2>
 
-                <table className={`w-full text-xs text-left border-collapse ${textoMedio}`}>
-
+                <table
+                  className={`w-full text-xs text-left border-collapse ${textoMedio}`}
+                >
                   <thead className={cabecalho}>
                     <tr>
-                      <th className={`border ${borda} px-3 py-2`}>
-                        Turma
-                      </th>
-
-                      <th className={`border ${borda} px-3 py-2`}>
-                        Atrasos
-                      </th>
-
-                      <th className={`border ${borda} px-3 py-2`}>
-                        Saídas
-                      </th>
+                      <th className={`border ${borda} px-3 py-2`}>Turma</th>
+                      <th className={`border ${borda} px-3 py-2`}>Atrasos</th>
+                      <th className={`border ${borda} px-3 py-2`}>Saídas</th>
                     </tr>
                   </thead>
 
                   <tbody>
-                    {resumoTurmas.map((linha) => (
-                      <tr key={linha.turma}>
-
-                        <td className={`border ${borda} px-3 py-2`}>
-                          {linha.turma}
+                    {resumoTurmas.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="text-center py-4">
+                          Sem dados no período.
                         </td>
-
-                        <td className={`border ${borda} px-3 py-2`}>
-                          {linha.atrasos}
-                        </td>
-
-                        <td className={`border ${borda} px-3 py-2`}>
-                          {linha.saidas}
-                        </td>
-
                       </tr>
-                    ))}
-                  </tbody>
+                    ) : (
+                      resumoTurmas.map((linha) => (
+                        <tr key={linha.turma}>
+                          <td className={`border ${borda} px-3 py-2`}>
+                            {linha.turma}
+                          </td>
 
+                          <td className={`border ${borda} px-3 py-2`}>
+                            {linha.atrasos}
+                          </td>
+
+                          <td className={`border ${borda} px-3 py-2`}>
+                            {linha.saidas}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
                 </table>
               </div>
 
@@ -511,14 +534,10 @@ export function HistoricoMensal() {
               >
                 Ir para Histórico Semanal →
               </Link>
-
             </div>
-
           </div>
-
         </div>
       </div>
-
     </main>
   );
 }

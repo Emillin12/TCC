@@ -16,6 +16,11 @@ public class TurmaService {
     }
 
     public List<Turma> listarTurmas() {
+
+        for (Turma turma : turmaRepository.getLista()) {
+            System.out.println(turma.getNome());
+        }
+
         return turmaRepository.getLista();
     }
 

@@ -1,4 +1,3 @@
-
 package com.tcc.back.Controller;
 
 import com.tcc.back.Model.Enum.Acao;
@@ -8,11 +7,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @RestController
 @RequestMapping("/acoes")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "*")
 public class AcaoController {
 
     private final AcaoService acaoService;
@@ -26,27 +27,43 @@ public class AcaoController {
         return acaoService.listarAcoes();
     }
 
+    // Cadastro com upload de arquivo de imagem (form-data)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String registrarComAnexo(
-            @ModelAttribute Acao acao,
-            @RequestParam(value = "arquivo", required = false) MultipartFile arquivo
+            @RequestParam("idAluno") Long idAluno,
+            @RequestParam(value = "idTurma", required = false) Long idTurma,
+            @RequestParam("dataOcorrencia") String dataOcorrencia,
+            @RequestParam("horaOcorrencia") String horaOcorrencia,
+            @RequestParam("tipoOcorrencia") String tipoOcorrencia,
+            @RequestParam(value = "justificativa", required = false) String justificativa,
+            @RequestParam(value = "observacao", required = false) String observacao,
+            @RequestParam(value = "tipoDocumento", required = false) String tipoDocumento,
+            @RequestParam(value = "imagemDocumento", required = false) MultipartFile imagemDocumento,
+            @RequestParam(value = "descricaoDocumento", required = false) String descricaoDocumento
     ) throws IOException {
 
-        if (arquivo != null && !arquivo.isEmpty()) {
-            acao.setImagemDocumento(arquivo.getBytes());
+        byte[] bytesImagem = (imagemDocumento != null && !imagemDocumento.isEmpty())
+                ? imagemDocumento.getBytes()
+                : null;
 
-            if (acao.getTipoDocumento() == null || acao.getTipoDocumento().isBlank()) {
-                acao.setTipoDocumento(arquivo.getContentType());
-            }
-
-            if (acao.getDescricaoDocumento() == null || acao.getDescricaoDocumento().isBlank()) {
-                acao.setDescricaoDocumento(arquivo.getOriginalFilename());
-            }
-        }
+        Acao acao = new Acao(
+                null,
+                idAluno,
+                idTurma,
+                LocalDate.parse(dataOcorrencia),
+                LocalTime.parse(horaOcorrencia),
+                tipoOcorrencia,
+                justificativa,
+                observacao,
+                tipoDocumento,
+                bytesImagem,
+                descricaoDocumento
+        );
 
         return acaoService.registrarAcao(acao);
     }
 
+    // Cadastro via JSON (quando não houver upload de arquivo)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public String registrarJson(@RequestBody Acao acao) {
         return acaoService.registrarAcao(acao);

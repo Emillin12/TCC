@@ -1,65 +1,54 @@
+
 package com.tcc.back.Model.Enum;
 
 import jakarta.persistence.*;
-import org.springframework.web.bind.annotation.CrossOrigin;
 
 @Entity
-@CrossOrigin(origins = "http://localhost:5173")
 public class Turma {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String nome; // Ex: "Turma A", "2º Ano B"
-
-    private String serie; // Ex: "1º Ano", "2º Ano", "3º Ano", "9º Ano"
+    private String nome;
+    private String serie;
 
     @Enumerated(EnumType.STRING)
     private Turno turno;
 
-    // Ex: 2026
+    private Integer ano_letivo;
 
     public Turma() {
     }
 
-    public Turma(Long id, String nome, String serie, Turno turno, Integer anoLetivo) {
+    public Turma(Long id, String nome, String serie, Turno turno) {
         this.id = id;
         this.nome = nome;
         this.serie = serie;
         this.turno = turno;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
+    // CORRIGIDO: Agora atribui os valores recebidos do banco
+    public Turma(Long id, String nome, String serie, Turno turno, Integer ano_letivo) {
         this.id = id;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
         this.nome = nome;
-    }
-
-    public String getSerie() {
-        return serie;
-    }
-
-    public void setSerie(String serie) {
         this.serie = serie;
-    }
-
-    public Turno getTurno() {
-        return turno;
-    }
-
-    public void setTurno(Turno turno) {
         this.turno = turno;
+        this.ano_letivo = ano_letivo;
     }
 
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+
+    public String getSerie() { return serie; }
+    public void setSerie(String serie) { this.serie = serie; }
+
+    public Turno getTurno() { return turno; }
+    public void setTurno(Turno turno) { this.turno = turno; }
+
+    public Integer getAno_letivo() { return ano_letivo; }
+    public void setAno_letivo(Integer ano_letivo) { this.ano_letivo = ano_letivo; }
 }

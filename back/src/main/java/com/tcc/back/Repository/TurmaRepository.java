@@ -34,8 +34,8 @@ public class TurmaRepository {
                 "INSERT INTO turmas (nome, serie, turno, ano_letivo) VALUES (?, ?, ?, ?)",
                 turma.getNome(),
                 turma.getSerie(),
-                turma.getTurno().name()
-
+                turma.getTurno().name(),
+                turma.getAno_letivo() // ADICIONADO (4º '?')
         );
         return "Turma cadastrada com sucesso!";
     }
@@ -45,7 +45,9 @@ public class TurmaRepository {
                 "UPDATE turmas SET nome = ?, serie = ?, turno = ?, ano_letivo = ? WHERE id = ?",
                 turmaAtualizada.getNome(),
                 turmaAtualizada.getSerie(),
-                turmaAtualizada.getTurno().name()
+                turmaAtualizada.getTurno().name(),
+                turmaAtualizada.getAno_letivo(), // ADICIONADO (4º '?')
+                id                               // ADICIONADO (5º '?')
         );
         return linhas > 0 ? "Turma atualizada com sucesso!" : "Turma não encontrada.";
     }

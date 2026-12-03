@@ -107,6 +107,26 @@ export function SaidaAntecipadaAnexo() {
       formData.append("observacao", motivo);
       formData.append("justificativa", responsavel);
 
+      formData.append("idAluno", String(idAlunoResolvido));
+
+
+formData.append("dataOcorrencia", dataFinal);
+formData.append("horaOcorrencia", horaFinal);
+
+formData.append(
+  "tipoOcorrencia",
+  tipoOcorrencia === "atraso"
+    ? "ATRASO"
+    : "SAIDA_ANTECIPADA"
+);
+
+formData.append("justificativa", motivo);
+formData.append("observacao", responsavel);
+
+if (arquivo) {
+  formData.append("arquivo", arquivo);
+}
+
       if (arquivo) {
         formData.append("arquivo", arquivo);
       }

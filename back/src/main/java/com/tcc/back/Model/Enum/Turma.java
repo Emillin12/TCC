@@ -1,33 +1,34 @@
+
 package com.tcc.back.Model.Enum;
 
 import jakarta.persistence.*;
-import org.springframework.web.bind.annotation.CrossOrigin;
 
 @Entity
-@CrossOrigin(origins = "http://localhost:5173")
 public class Turma {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String nome; // Ex: "Turma A", "2º Ano B"
+    private String nome;
 
-    private String serie; // Ex: "1º Ano", "2º Ano", "3º Ano", "9º Ano"
+    private String serie;
 
     @Enumerated(EnumType.STRING)
     private Turno turno;
 
-    // Ex: 2026
-
     public Turma() {
     }
 
-    public Turma(Long id, String nome, String serie, Turno turno, Integer anoLetivo) {
+    public Turma(Long id, String nome, String serie, Turno turno) {
         this.id = id;
         this.nome = nome;
         this.serie = serie;
         this.turno = turno;
+    }
+
+    public <T> Turma(long id, String nome, String serie, Turno turno, T anoLetivo) {
+
     }
 
     public Long getId() {
@@ -61,5 +62,5 @@ public class Turma {
     public void setTurno(Turno turno) {
         this.turno = turno;
     }
-
 }
+

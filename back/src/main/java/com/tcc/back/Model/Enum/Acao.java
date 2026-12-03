@@ -1,51 +1,39 @@
+
 package com.tcc.back.Model.Enum;
 
-import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-@Entity
 public class Acao {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "id_aluno")
     private Long idAluno;
-
-    @Column(name = "id_turma")
     private Long idTurma;
-
-    @Column(name = "data_ocorrencia")
     private LocalDate dataOcorrencia;
-
-    @Column(name = "hora_ocorrencia")
     private LocalTime horaOcorrencia;
-
-    @Column(name = "tipo_ocorrencia")
     private String tipoOcorrencia;
-
     private String justificativa;
-
     private String observacao;
-
-    @Column(name = "tipo_documento")
     private String tipoDocumento;
-
-    @Lob
-    @Column(name = "imagem_documento")
     private byte[] imagemDocumento;
-
-    @Column(name = "descricao_documento")
     private String descricaoDocumento;
 
     public Acao() {
     }
 
-    public Acao(Long id, Long idAluno, Long idTurma, LocalDate dataOcorrencia, LocalTime horaOcorrencia,
-                String tipoOcorrencia, String justificativa, String observacao,
-                String tipoDocumento, byte[] imagemDocumento, String descricaoDocumento) {
+    public Acao(
+            Long id,
+            Long idAluno,
+            Long idTurma,
+            LocalDate dataOcorrencia,
+            LocalTime horaOcorrencia,
+            String tipoOcorrencia,
+            String justificativa,
+            String observacao,
+            String tipoDocumento,
+            byte[] imagemDocumento,
+            String descricaoDocumento
+    ) {
         this.id = id;
         this.idAluno = idAluno;
         this.idTurma = idTurma;
@@ -146,5 +134,4 @@ public class Acao {
     public void setDescricaoDocumento(String descricaoDocumento) {
         this.descricaoDocumento = descricaoDocumento;
     }
-
 }

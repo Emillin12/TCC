@@ -222,14 +222,14 @@ Nuestro propósito es utilizar la tecnología para hacer que la gestión escolar
             className="rounded-md bg-white text-blue-950 px-3 py-2 text-lg hover:bg-gray-200 transition"
             aria-label="Alternar tema"
           >
-            {temaEscuro ? "☀️" : "🌙"}
+            {temaEscuro ? "Claro" : "Escuro"}
           </button>
 
         </div>
 
       </header>
 
-      {/* CONTAINER DOS BALÕES */}
+      
       <div className="flex flex-col gap-4 p-6 md:p-8 max-w-4xl mx-auto w-full">
 
         {t.secoes.map((secao, index) => (
@@ -252,7 +252,7 @@ Nuestro propósito es utilizar la tecnología para hacer que la gestión escolar
             }`}
           >
 
-            {/* TÍTULO DO BALÃO */}
+            
             <div className="flex items-center justify-between gap-4">
 
               <p className={`font-bold text-lg ${tituloCartao}`}>
@@ -269,7 +269,7 @@ Nuestro propósito es utilizar la tecnología para hacer que la gestión escolar
 
             </div>
 
-            {/* CONTEÚDO EXPANSÍVEL */}
+            
             <div
               className={`grid transition-all duration-300 ease-in-out ${
                 balaoAberto === index

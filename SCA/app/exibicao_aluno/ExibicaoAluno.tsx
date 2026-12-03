@@ -1,3 +1,4 @@
+
 import { useState } from "react"
 import { Link, useNavigate } from "react-router"
 
@@ -33,7 +34,7 @@ export function ExibicaoAluno() {
     codigo : "000000",
     turma : "9º ano 1",
     atrasos : 4,
-    saidas : 0,
+    saidas : 1,
     limite : 3
   }
   const cartoes = [
@@ -89,9 +90,43 @@ export function ExibicaoAluno() {
       status : "Justificado",
       justificativa : "Atestado Médico",
       observacao : ""
+    },
+    {id:2,
+    data: "15/06/2026",
+    horario: "7:50 às 9:30",
+    status: "Não Justificado",
+    justificativa: "",
+    observacao: ""
+
+    },
+    {id:3,
+      data:"27/09/2026",
+      horario:"10:30 às 12:00",
+      status: "Justificado",
+      justificativa: "Atestado odontologico",
+      observacao: ""
+    },
+    {
+      id:4,
+      data:"15/10/2026",
+      horario:"7:00 às 8:00",
+      status: "Justificado",
+      justificativa: "Atestado Médico",
+      observacao: ""
     }
   ]
-  const saidasAntecipadas: typeof atrasos = []
+
+  const saidasAntecipadas: typeof atrasos = [
+    {
+      id: 1,
+      data: "20/10/2026",
+      horario: "10:00 às 11:00",
+      status: "Justificado",
+      justificativa: "Ida ao medico ",
+      observacao: ""
+    }
+  ]
+
   const tabelas = [
     {
       id : 1,
@@ -247,7 +282,7 @@ export function ExibicaoAluno() {
           <div className="flex flex-wrap justify-between items-start gap-4 mb-10">
             <div>
               <h1 className={`text-2xl ${textoForte}`}>
-                {t("Exibição do Aluno Específico")}
+                {t("Histórico pessoal")}
               </h1>
               <p className={`text-xs ${textoMedio}`}>
                 {t("Análise sobre as ações dos alunos")}
@@ -340,7 +375,7 @@ export function ExibicaoAluno() {
                           colSpan={colunas.length}
                           className="px-3 py-8 text-center"
                         >
-                          {t("Nenhum registro encontrado.")}
+                          {t("Nenhum registro encontrad")}
                         </td>
                       </tr>
                     ) : (

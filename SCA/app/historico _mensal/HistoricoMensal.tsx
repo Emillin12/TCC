@@ -1,10 +1,7 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
-const API = "http://localhost:8081/acoes";; // URL do endpoint no Spring Boot
-
-// Os nomes devem ser iguais aos campos retornados pelo Spring Boot.
 type Registro = {
   id: number;
   data: string;
@@ -17,15 +14,126 @@ type Registro = {
   observacao: string;
 };
 
+// REGISTROS FICTÍCIOS PARA SIMULAÇÃO
+const registrosExemplo: Registro[] = [
+  {
+    id: 1,
+    data: "2026-05-04",
+    tipo: "Atraso",
+    aluno: "João Pedro",
+    turma: "6º A",
+    previsto: "07:00",
+    real: "07:25",
+    situacao: "25 minutos de atraso",
+    observacao: "Atraso por motivo de transporte."
+  },
+  {
+    id: 2,
+    data: "2026-05-05",
+    tipo: "Saída Antecipada",
+    aluno: "Maria Eduarda",
+    turma: "7º B",
+    previsto: "12:00",
+    real: "11:15",
+    situacao: "45 minutos de antecipação",
+    observacao: "Saída autorizada pelo responsável."
+  },
+  {
+    id: 3,
+    data: "2026-05-06",
+    tipo: "Atraso",
+    aluno: "Lucas Gabriel",
+    turma: "8º A",
+    previsto: "07:00",
+    real: "07:18",
+    situacao: "18 minutos de atraso",
+    observacao: "Chegou após o início da aula."
+  },
+  {
+    id: 4,
+    data: "2026-05-08",
+    tipo: "Atraso",
+    aluno: "Ana Clara",
+    turma: "6º B",
+    previsto: "07:00",
+    real: "07:35",
+    situacao: "35 minutos de atraso",
+    observacao: "Atraso justificado pelo responsável."
+  },
+  {
+    id: 5,
+    data: "2026-05-11",
+    tipo: "Saída Antecipada",
+    aluno: "Pedro Henrique",
+    turma: "9º A",
+    previsto: "12:00",
+    real: "11:30",
+    situacao: "30 minutos de antecipação",
+    observacao: "Consulta médica."
+  },
+  {
+    id: 6,
+    data: "2026-05-12",
+    tipo: "Atraso",
+    aluno: "Gabriela Souza",
+    turma: "7º A",
+    previsto: "07:00",
+    real: "07:12",
+    situacao: "12 minutos de atraso",
+    observacao: "Atraso ocasional."
+  },
+  {
+    id: 7,
+    data: "2026-05-14",
+    tipo: "Saída Antecipada",
+    aluno: "Rafael Oliveira",
+    turma: "8º B",
+    previsto: "12:00",
+    real: "11:40",
+    situacao: "20 minutos de antecipação",
+    observacao: "Responsável buscou o aluno."
+  },
+  {
+    id: 8,
+    data: "2026-05-18",
+    tipo: "Atraso",
+    aluno: "Beatriz Lima",
+    turma: "6º A",
+    previsto: "07:00",
+    real: "07:20",
+    situacao: "20 minutos de atraso",
+    observacao: "Problemas no transporte escolar."
+  },
+  {
+    id: 9,
+    data: "2026-05-20",
+    tipo: "Atraso",
+    aluno: "Matheus Costa",
+    turma: "9º B",
+    previsto: "07:00",
+    real: "07:10",
+    situacao: "10 minutos de atraso",
+    observacao: "Chegada após o horário."
+  },
+  {
+    id: 10,
+    data: "2026-05-22",
+    tipo: "Saída Antecipada",
+    aluno: "Isabela Martins",
+    turma: "7º B",
+    previsto: "12:00",
+    real: "11:00",
+    situacao: "60 minutos de antecipação",
+    observacao: "Saída autorizada pela direção."
+  }
+];
+
 export function HistoricoMensal() {
   const navegar = useNavigate();
 
-  const [lista, setLista] = useState<Registro[]>([]);
+  const [lista, setLista] = useState<Registro[]>(registrosExemplo);
   const [filtroMes, setFiltroMes] = useState("Maio");
   const [filtroTurma, setFiltroTurma] = useState("");
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
-
   const [tema, setTema] = useState("Claro");
 
   const meses = [
@@ -43,60 +151,11 @@ export function HistoricoMensal() {
     { id: 6, nome: "Início", rota: "/paginainicio" },
   ];
 
-  // GET - Buscar registros no Spring Boot
-  function carregar() {
-    setCarregando(true);
-    setErro("");
-function carregar() {
-  setCarregando(true);
-  setErro("");
-
-  fetch(API)
-    .then((res) => {
-      if (!res.ok) {
-        throw new Error(`Erro HTTP: ${res.status}`);
-      }
-
-      return res.json();
-    })
-    .then((dados) => {
-      const registros: Registro[] = dados.map((acao: any) => ({
-        id: acao.id,
-        data: acao.dataOcorrencia,
-        tipo:
-          acao.tipoOcorrencia === "ATRASO"
-            ? "Atraso"
-            : acao.tipoOcorrencia === "SAIDA_ANTECIPADA"
-            ? "Saída Antecipada"
-            : acao.tipoOcorrencia,
-        aluno: String(acao.idAluno ?? ""),
-        turma: String(acao.idTurma ?? ""),
-        previsto: "Não informado",
-        real: acao.horaOcorrencia ?? "",
-        situacao: acao.tipoOcorrencia ?? "",
-        observacao: acao.observacao ?? "",
-      }));
-
-      setLista(registros);
-    })
-    .catch((error) => {
-      console.error("Erro ao carregar ocorrências:", error);
-      setErro("Não foi possível carregar os registros.");
-    })
-    .finally(() => {
-      setCarregando(false);
-    });
-}
-  }
-  // Executa quando a página abre
-  useEffect(() => {
-    carregar();
-  }, []);
-
-  // Filtrar registros pelo mês e pela turma
+  // FILTRAR REGISTROS PELO MÊS E PELA TURMA
   const registrosFiltrados = lista.filter((registro) => {
- const mesRegistro =
-  meses[Number(registro.data.split("-")[1]) - 1];
+    const mesRegistro =
+      meses[Number(registro.data.split("-")[1]) - 1];
+
     const mesOk =
       filtroMes === "" || mesRegistro === filtroMes;
 
@@ -106,7 +165,7 @@ function carregar() {
     return mesOk && turmaOk;
   });
 
-  // Calcular os cards automaticamente
+  // CALCULAR OS CARDS AUTOMATICAMENTE
   const totalAtrasos = registrosFiltrados.filter(
     (r) => r.tipo === "Atraso"
   ).length;
@@ -125,10 +184,10 @@ function carregar() {
     ? (totalRegistros / dias).toFixed(1)
     : "0";
 
-  // Turmas disponíveis
+  // TURMAS DISPONÍVEIS
   const turmas = [...new Set(lista.map((r) => r.turma))];
 
-  // Resumo por turma
+  // RESUMO POR TURMA
   const resumoTurmas = turmas.map((turma) => {
     const registros = registrosFiltrados.filter(
       (r) => r.turma === turma
@@ -145,9 +204,11 @@ function carregar() {
     };
   });
 
+  // TEMA CLARO E ESCURO
   const escuro = tema === "Escuro";
 
   const fundo = escuro ? "bg-gray-900" : "bg-gray-100";
+
   const painel = escuro
     ? "bg-gray-800 border-gray-700"
     : "bg-white border-gray-300";
@@ -304,10 +365,10 @@ function carregar() {
             </select>
 
             <button
-              onClick={carregar}
+              onClick={() => setLista([...registrosExemplo])}
               className="bg-blue-800 text-white px-4 py-2 rounded text-xs hover:bg-blue-900"
             >
-              Atualizar registros
+              Restaurar registros
             </button>
 
           </div>
@@ -343,19 +404,7 @@ function carregar() {
 
                 <tbody>
 
-                  {carregando ? (
-                    <tr>
-                      <td colSpan={8} className="text-center py-8">
-                        Carregando registros...
-                      </td>
-                    </tr>
-                  ) : erro ? (
-                    <tr>
-                      <td colSpan={8} className="text-center py-8 text-red-500">
-                        {erro}
-                      </td>
-                    </tr>
-                  ) : registrosFiltrados.length === 0 ? (
+                  {registrosFiltrados.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="text-center py-8">
                         Nenhum registro encontrado.

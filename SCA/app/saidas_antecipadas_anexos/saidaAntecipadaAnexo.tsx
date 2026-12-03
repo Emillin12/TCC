@@ -293,7 +293,7 @@ export function SaidaAntecipadaAnexo() {
       voltar: "Voltar",
       menu: [
         "Alertas Pendentes",
-        "Anexo de Atestado",
+        
         "Cadastrar Aluno",
         "Histórico Mensal",
         "Histórico Semanal",

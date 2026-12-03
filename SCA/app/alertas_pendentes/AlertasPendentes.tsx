@@ -134,7 +134,7 @@ export function AlertasPendentes() {
   }
 
   const menu = [
-    { id: 2, nome: "Anexo de Atestado" },
+    
     { id: 4, nome: "Histórico Mensal" },
     { id: 5, nome: "Histórico Semanal" },
     { id: 6, nome: "Início" },

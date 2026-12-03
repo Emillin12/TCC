@@ -147,10 +147,7 @@ export function PaginaInicio() {
       id: 5,
       rota: "/alertasPendentes"
     },
-    {
-      id: 6,
-      rota: "/anexoAtestados"
-    }
+    
   ];
 
   const fundo = temaEscuro

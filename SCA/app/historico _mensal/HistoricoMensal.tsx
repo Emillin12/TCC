@@ -196,7 +196,7 @@ export function HistoricoMensal() {
 
   const menu = [
     { id: 1, nome: "Alertas Pendentes", rota: "/alertasPendentes" },
-    { id: 2, nome: "Anexo de atestado", rota: "/anexoAtestados" },
+    
     { id: 3, nome: "Cadastrar Aluno", rota: "/cadastroalunos" },
     { id: 4, nome: "Histórico Semanal", rota: "/historicoSemanal" },
     { id: 5, nome: "Histórico Mensal", rota: "/historicoMensal" },

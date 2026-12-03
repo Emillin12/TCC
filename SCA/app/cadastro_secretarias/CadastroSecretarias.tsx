@@ -29,6 +29,7 @@ export function CadastroSecretarias() {
   const [emailInstitucional, setEmailInstitucional] = useState("");
   const [turno, setTurno] = useState("");
   const [senha, setSenha] = useState("");
+   const [mostrarSenha, setMostrarSenha] = useState(false)
 
   function adicionar() {
     const novoUsuario: Usuario = {
@@ -159,7 +160,16 @@ export function CadastroSecretarias() {
                   placeholder="Senha"
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
+                  type={mostrarSenha ? "text" : "password"}
                 />
+                  <button
+                    type="button"
+                    onClick={() => setMostrarSenha(!mostrarSenha)}
+                    className={`absolute right-3 top-1/2 -translate-y-1/2 $ w-250`}
+                    aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                  >
+                    {mostrarSenha ? "🙈" : "👁"}
+                  </button>
               </div>
             </div>
           ))}

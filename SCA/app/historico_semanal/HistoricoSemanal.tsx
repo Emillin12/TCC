@@ -106,7 +106,7 @@ export function HistoricoSemanal() {
 
   const menu = [
     { id: 1, nome: "Alertas Pendentes" },
-    { id: 2, nome: "Anexo atestado" },
+    
     { id: 3, nome: "Cadastrar Aluno" },
     { id: 4, nome: "Histórico Mensal" },
     { id: 5, nome: "Perfil Secretarias" },
@@ -116,7 +116,7 @@ export function HistoricoSemanal() {
 
   const rotas: Record<string, string> = {
     "Alertas Pendentes": "/alertasPendentes",
-    "Anexo atestado": "/anexoAtestados",
+    
     "Cadastrar Aluno": "/cadastroalunos",
     "Histórico Mensal": "/historicoMensal",
     "Perfil Secretarias": "/perfilSecretarias",

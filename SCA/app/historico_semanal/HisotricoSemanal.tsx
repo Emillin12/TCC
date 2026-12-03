@@ -5,10 +5,7 @@ export function HistoricoSemanal() {
       id : 1,
       nome : "Alertas Pendentes"
     },
-    {
-      id : 2,
-      nome : "Anexo de atestado"
-    },
+    
     {
       id : 3,
       nome : "Cadastrar Aluno"

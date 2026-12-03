@@ -41,7 +41,7 @@ export function CadastroAlunos() {
 
   const rotas = [
     "/alertasPendentes",
-    "/anexoAtestados",
+    
     "/historicoMensal",
     "/historicoSemanal",
     "/paginainicio",
@@ -129,7 +129,7 @@ export function CadastroAlunos() {
       voltar: "Voltar",
       menu: [
         "Alertas Pendentes",
-        "Anexo de Atestado",
+        
         "Histórico Mensal",
         "Histórico Semanal",
         "Início",
